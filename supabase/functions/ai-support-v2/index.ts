@@ -209,8 +209,9 @@ Deno.serve(async (req: Request) => {
         role: row.sender_role === "user" ? "user" : "assistant",
         content: String(row.body ?? "").slice(0, 3000),
       }));
-      const assistantAskedForEvidence = historyRows.some((row) =>
-        row.sender_role === "assistant" && /(تصویر|اسکرین.?شات|مدرک|پیوست)/i.test(String(row.body ?? ""))
+      const lastAssistantMessage = [...historyRows].reverse().find((row) => row.sender_role === "assistant");
+      const assistantAskedForEvidence = Boolean(lastAssistantMessage &&
+        /(تصویر|اسکرین.?شات|مدرک|پیوست)/i.test(String(lastAssistantMessage.body ?? ""))
       );
       const matches = selectedFaq
         ? [selectedFaq, ...relevantFaqs(message).filter((item) => item.id !== selectedFaq.id)]
@@ -258,7 +259,7 @@ Deno.serve(async (req: Request) => {
             : "پیامت ثبت شد، اما موتور پاسخ‌گویی هوشمند هنوز فعال نشده است. لطفاً موضوع را کمی دقیق‌تر توضیح بده تا در صف پشتیبانی قابل پیگیری باشد.";
         }
       } else {
-        const modelMessages = [{ role: "system", content: systemPrompt }, ...history];
+        const modelMessages: Array<{ role: string; content: string | Array<{ type: string; text?: string; image_url?: { url: string } }> }> = [{ role: "system", content: systemPrompt }, ...history];
         if (storedAttachment) {
           const { data: imageBlob, error: imageDownloadError } = await admin.storage
             .from("social-media").download(storedAttachment.path);
