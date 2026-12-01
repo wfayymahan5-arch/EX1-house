@@ -878,7 +878,8 @@ async function loadTableData(){
  if(isOwner)tasks.push((async()=>{$("directNotificationPanel").classList.remove("hidden");const {data,error}=await sb.functions.invoke("admin-list-users-for-notifications");if(error)throw error;if(!data?.success)throw new Error(data?.error||"دریافت فهرست کاربران انجام نشد.");notificationUsers=(data.users||[]).filter(x=>x.user_id);renderNotificationUsers();})());
  if(permissions["wallet.view_all"])tasks.push(loadWalletOverview());
  if(permissions["social.moderate"])tasks.push(loadSocialModeration());
- if(isOwner)tasks.push(loadModerationCases());\n if(permissions["support.manage"])tasks.push(loadSupportQueue());
+ if(isOwner)tasks.push(loadModerationCases());
+ if(permissions["support.manage"])tasks.push(loadSupportQueue());
  
  const settled=await Promise.allSettled(tasks);
  const failed=settled.filter(x=>x.status==="rejected");
@@ -1044,7 +1045,8 @@ async function applyAccessInternal(user){
  if(permissions["teams.view"])allowedTabs.push("teams");
  if(isOwner||permissions["users.view"]||permissions["profiles.view_all"])allowedTabs.push("users");
  if(permissions["social.moderate"])allowedTabs.push("social");
- if(isOwner)allowedTabs.push("moderation");\n if(permissions["support.manage"])allowedTabs.push("support");
+ if(isOwner)allowedTabs.push("moderation");
+ if(permissions["support.manage"])allowedTabs.push("support");
  if(permissions["wallet.view_all"])allowedTabs.push("wallet");
  if(permissions["settings.view"]||permissions["settings.manage"])allowedTabs.push("settings");
  allowedTabs.forEach(addNav);showTab("overview");
