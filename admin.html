@@ -339,24 +339,29 @@ td{color:#e8e5f5}tr:hover td{background:rgba(139,92,246,.055)}
 </style>
 
 <style id="ex1-horizontal-scroll-tabbar">
-/* Restore the original horizontally scrollable admin tab strip on every viewport. */
+/* Compact horizontally scrollable tab strip */
 .layout{display:block!important;min-width:0}
 #nav.nav{
   display:flex!important;flex-direction:row!important;align-items:center;
-  gap:8px;width:100%;max-width:100%;min-width:0;margin:0 0 16px;
-  padding:7px 4px 11px;overflow-x:auto!important;overflow-y:hidden!important;
+  gap:5px;width:100%;max-width:100%;min-width:0;margin:0 0 13px;
+  padding:5px 5px 8px;overflow-x:auto!important;overflow-y:hidden!important;
   white-space:nowrap;flex-wrap:nowrap;overscroll-behavior-x:contain;
   -webkit-overflow-scrolling:touch;scrollbar-width:thin;
-  scrollbar-color:rgba(155,92,255,.72) rgba(255,255,255,.06);
-  border:1px solid rgba(139,92,246,.2);border-radius:15px;
+  scrollbar-color:rgba(155,92,255,.62) rgba(255,255,255,.05);
+  border:1px solid rgba(139,92,246,.18);border-radius:13px;
   background:linear-gradient(100deg,rgba(24,18,42,.92),rgba(12,24,35,.88));
 }
-#nav.nav::-webkit-scrollbar{height:5px}
-#nav.nav::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:8px}
+#nav.nav::-webkit-scrollbar{height:4px}
+#nav.nav::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:8px}
 #nav.nav::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#8b5cf6,#27e6f2);border-radius:8px}
-#nav.nav button{flex:0 0 auto;min-width:max-content;white-space:nowrap;text-align:center;padding:10px 15px}
-@media(max-width:760px){#nav.nav{margin-bottom:12px;padding:6px 5px 10px}#nav.nav button{padding:9px 13px;font-size:12px}}
+#nav.nav button{
+  flex:0 0 auto;min-width:max-content;white-space:nowrap;text-align:center;
+  padding:7px 11px;font-size:12px;line-height:1.35;border-radius:9px;
+}
+@media(min-width:761px){#nav.nav button{padding:7px 12px;font-size:12px}}
+@media(max-width:760px){#nav.nav{margin-bottom:10px;padding:4px 4px 7px;gap:4px}#nav.nav button{padding:6px 9px;font-size:11px}}
 </style>
+
 </head>
 <body><div class="wrap">
 <header class="top"><div class="brand" translate="no"><img src="/ex1-legend-mark.svg" alt="" width="30" height="30" style="vertical-align:middle;margin-inline-end:7px">EX1 <span>LEGEND</span> <small style="color:#9998b2;font-size:12px">/ مدیریت</small></div><a class="btn" href="/">بازگشت به سایت ↗</a></header>
