@@ -1265,6 +1265,15 @@ async function aiApi(action,payload={}){
  if(data&&data.error)throw new Error(data.error);
  return data||{};
 }
+async function aiClassify(title,description){
+ const {data,error}=await sb.functions.invoke("ai-agent-orchestrator-preview",{
+  body:{action:"classify",title,description}
+ });
+ if(error)throw error;
+ if(data&&data.error)throw new Error(data.error);
+ if(!data||!data.agent_id)throw new Error("پاسخ دسته‌بندی مدل معتبر نیست.");
+ return data;
+}
 function aiDate(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString("fa-IR");}
 async function renderAiCenter(){
  if(!$("aiTaskList")||aiBackendBusy)return;
@@ -1310,7 +1319,19 @@ $("aiTaskForm").addEventListener("submit",async e=>{
  button.disabled=true;
  $("aiTaskMessage").textContent="در حال ثبت امن وظیفه در دیتابیس...";
  try{
-  const result=await aiApi("create",{title,description,priority,requested_agent_id});
+  let routedAgent=requested_agent_id;
+  let routeNote="مسیر انتخابی مدیر";
+  try{
+   const routed=await aiClassify(title,description);
+   if(routed.agent_id){
+    routedAgent=routed.agent_id;
+    routeNote="مدل Cloudflare: "+(routed.reason_fa||routed.agent_id)+" · اطمینان "+Math.round((Number(routed.confidence)||0)*100)+"٪";
+   }
+  }catch(routeError){
+   routeNote="مدل در دسترس نبود؛ مسیر امن داخلی استفاده شد. "+(routeError.message||"");
+  }
+  const result=await aiApi("create",{title,description,priority,requested_agent_id:routedAgent});
+  result.message=(result.message||"وظیفه ثبت شد.")+"\n"+routeNote;
   $("aiTaskDescription").value="";
   $("aiTaskMessage").textContent=result.message||"وظیفه در دیتابیس ثبت شد.";
   toast(result.approval_required?"وظیفه برای بازبینی مالک ثبت شد.":"وظیفه در صف دیتابیس ثبت شد.");
