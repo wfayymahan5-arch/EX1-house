@@ -293,8 +293,8 @@ body{min-height:100dvh;min-width:0;width:100%;overflow-x:clip;overflow-y:auto;ov
 <label class="colorfield">پس‌زمینه اصلی<input type="color" id="background_color"></label><label class="colorfield">پس‌زمینه کارت‌ها<input type="color" id="surface_color"></label><label class="colorfield">رنگ متن اصلی<input type="color" id="primary_text_color"></label><label class="colorfield">رنگ متن فرعی<input type="color" id="secondary_text_color"></label><label class="colorfield">رنگ تأکیدی<input type="color" id="accent_color"></label>
 </div><button class="btn primary" id="saveTheme" type="submit" style="margin-top:14px">ذخیره تنظیمات</button></form><div id="themeMessage" class="muted" style="margin-top:10px"></div></section>
 <section class="section tab hidden" id="ai">
- <div class="row"><div><h2>AI CENTER · مرکز فرماندهی هوش مصنوعی</h2><p class="muted">مدیریت مأموریت‌ها، اعضای تیم، گزارش‌ها و درخواست‌های تأیید.</p></div><span class="tag">نسخه آزمایشی</span></div>
- <div class="ai-prototype">⚠️ نمونه اولیه رابط کاربری: فعلاً هیچ عامل هوش مصنوعی واقعاً اجرا نمی‌شود. وظایف این نسخه فقط در حافظه محلی همین مرورگر ذخیره می‌شوند؛ هنوز به AI، دیتابیس یا سیستم اجرای وظایف متصل نیستند. درصد پیشرفت ساختگی نمایش داده نمی‌شود.</div>
+ <div class="row"><div><h2>AI CENTER · مرکز فرماندهی هوش مصنوعی</h2><p class="muted">مدیریت مأموریت‌ها، اعضای تیم، گزارش‌ها و درخواست‌های تأیید.</p></div><span class="tag">اتصال دیتابیس فعال · موتور قواعد داخلی</span></div>
+ <div class="ai-prototype">ℹ️ صف وظایف و تاریخچه اکنون به دیتابیس EX1 متصل‌اند. دسته‌بندی و واگذاری اولیه با قوانین داخلی انجام می‌شود؛ مدل زبانی خارجی فعلاً خاموش است. ثبت وظیفه به معنی اجرای آن نیست و هیچ درصد پیشرفت ساختگی نمایش داده نمی‌شود.</div>
  <div class="ai-shell">
   <div class="ai-metrics">
    <div class="ai-metric"><small>اعضای تیم</small><strong id="aiMetricAgents">۹</strong></div>
@@ -311,8 +311,8 @@ body{min-height:100dvh;min-width:0;width:100%;overflow-x:clip;overflow-y:auto;ov
       <select id="aiTaskAssignee"><option value="manager">واگذاری به مدیر هوشمند (AI Manager)</option><option value="room">مدیر روم‌ها (AI Room Manager)</option><option value="wallet">مدیر کیف پول و ستاره‌ها (AI Wallet Manager)</option><option value="economy">مدیر اقتصاد و پاداش‌ها (AI Economy Manager)</option><option value="daily">بازرس روزانه (AI Daily Inspector)</option><option value="image">ناظر تصاویر (AI Image Moderator)</option><option value="security">مسئول امنیت (AI Security)</option><option value="tester">آزمایشگر هوشمند (AI Tester)</option><option value="analytics">تحلیلگر داده‌ها (AI Analytics)</option></select>
       <select id="aiTaskPriority"><option value="normal">اولویت عادی</option><option value="high">اولویت بالا</option><option value="urgent">فوری</option></select>
      </div>
-     <button class="btn primary" type="submit">ثبت در صف آزمایشی</button>
-     <p class="muted" id="aiTaskMessage" aria-live="polite">در این نسخه فقط ثبت محلی انجام می‌شود؛ تحلیل و اجرا پس از اتصال موتور AI فعال خواهد شد.</p>
+     <button class="btn primary" type="submit">ثبت وظیفه در صف</button>
+     <p class="muted" id="aiTaskMessage" aria-live="polite">وظایف در دیتابیس ثبت می‌شوند؛ فعلاً عامل‌ها اجراکنندهٔ خودکار نیستند و گزارش فقط وضعیت واقعی صف را نشان می‌دهد.</p>
     </form>
    </div>
    <div class="ai-panel">
@@ -330,7 +330,7 @@ body{min-height:100dvh;min-width:0;width:100%;overflow-x:clip;overflow-y:auto;ov
    <div class="ai-panel"><h3>⏳ درخواست‌های نیازمند تأیید</h3><div id="aiApprovalList" class="ai-empty">در نسخه آزمایشی هنوز هیچ درخواست اجرایی ثبت نشده است.</div></div>
   </div>
   <div class="ai-panel">
-   <div class="row"><h3>🕘 Task History · تاریخچه وظایف</h3><button class="btn" type="button" id="aiClearHistory">پاک‌کردن سوابق محلی</button></div>
+   <div class="row"><h3>🕘 Task History · تاریخچه وظایف</h3><button class="btn" type="button" id="aiClearHistory">به‌روزرسانی</button></div>
    <div id="aiHistoryList" class="ai-empty">تاریخچه وظایف این مرورگر اینجا نمایش داده می‌شود.</div>
   </div>
  </div>
@@ -1254,37 +1254,72 @@ const EX1_AI_AGENTS=[
  {id:"tester",name:"آزمایشگر هوشمند (AI Tester)",role:"آزمایش قابلیت‌ها، سناریوها و شناسایی باگ‌ها"},
  {id:"analytics",name:"تحلیلگر داده‌ها (AI Analytics)",role:"تحلیل روندها، شاخص‌ها و عملکرد کلی اپلیکیشن"}
 ];
-const AI_TASK_STORAGE_KEY="ex1_ai_center_preview_tasks_v1";
-function readAiTasks(){try{const v=JSON.parse(localStorage.getItem(AI_TASK_STORAGE_KEY)||"[]");return Array.isArray(v)?v:[];}catch{return [];}}
-function writeAiTasks(items){try{localStorage.setItem(AI_TASK_STORAGE_KEY,JSON.stringify(items));return true;}catch{return false;}}
-function renderAiCenter(){
- if(!$("aiTaskList"))return;
- const tasks=readAiTasks();
- $("aiMetricTasks").textContent=tasks.length.toLocaleString("fa-IR");
- $("aiMetricApprovals").textContent="۰";
- $("aiMetricExecuted").textContent="۰";
- $("aiMetricAgents").textContent=EX1_AI_AGENTS.length.toLocaleString("fa-IR");
- $("aiAgentGrid").innerHTML=EX1_AI_AGENTS.map(a=>'<div class="ai-agent"><strong>'+esc(a.name)+'</strong><small>'+esc(a.role)+'</small><span class="ai-state">در انتظار اتصال</span></div>').join("");
- $("aiTaskList").innerHTML=tasks.length?tasks.slice().reverse().map(t=>'<article class="ai-task"><div class="ai-task-head"><strong>'+esc(t.title)+'</strong><span class="ai-state">ثبت‌شده · اجرا نشده</span></div><p>'+esc(t.description)+'</p><div class="ai-progress"><span></span></div><div class="ai-progress-note">مسئول: '+esc(t.assigneeName)+' · اولویت: '+esc(t.priorityLabel)+' · پیشرفت واقعی: ۰٪</div></article>').join(""):'<div class="ai-empty">هنوز وظیفه‌ای ثبت نشده است.</div>';
- $("aiHistoryList").innerHTML=tasks.length?tasks.slice().reverse().map(t=>'<div class="ai-history-item"><strong>'+esc(t.title)+'</strong><br><span class="muted">'+esc(t.createdAtLabel)+' · '+esc(t.assigneeName)+' · ثبت محلی، بدون اجرا</span></div>').join(""):'<div class="ai-empty">تاریخچه وظایف این مرورگر اینجا نمایش داده می‌شود.</div>';
- $("aiManagerReport").innerHTML=tasks.length?'<div class="ai-empty">مدیر هوشمند هنوز به موتور اجرا متصل نیست. '+tasks.length.toLocaleString("fa-IR")+' وظیفه در صف محلی مرورگر ثبت شده و هیچ‌کدام اجرا نشده‌اند.</div>':'<div class="ai-empty">پس از اتصال موتور AI، گزارش‌های واقعی تیم اینجا نمایش داده می‌شوند.</div>';
+let aiBackendBusy=false;
+let aiRefreshTimer=null;
+const aiStatusFa={queued:"در صف · اجرا نشده",planning:"در حال برنامه‌ریزی",running:"در حال اجرا",awaiting_approval:"نیازمند بازبینی مالک",completed:"تکمیل‌شده",failed:"ناموفق",cancelled:"لغوشده"};
+const aiPriorityFa={normal:"عادی",high:"بالا",urgent:"فوری"};
+const aiAgentStatusFa={idle:"در انتظار وظیفه",busy:"مشغول",paused:"متوقف‌شده",error:"دارای خطا"};
+async function aiApi(action,payload={}){
+ const {data,error}=await sb.functions.invoke("ai-agent-orchestrator",{body:{action,...payload}});
+ if(error)throw error;
+ if(data&&data.error)throw new Error(data.error);
+ return data||{};
 }
-$("aiTaskForm").addEventListener("submit",e=>{
+function aiDate(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString("fa-IR");}
+async function renderAiCenter(){
+ if(!$("aiTaskList")||aiBackendBusy)return;
+ aiBackendBusy=true;
+ $("aiTaskMessage").textContent="در حال دریافت اطلاعات از دیتابیس...";
+ try{
+  const data=await aiApi("list");
+  const tasks=Array.isArray(data.tasks)?data.tasks:[];
+  const events=Array.isArray(data.events)?data.events:[];
+  const approvals=Array.isArray(data.approvals)?data.approvals:[];
+  const roster=Array.isArray(data.agents)?data.agents:[];
+  const names=Object.fromEntries(roster.map(a=>[a.id,a.name_fa||a.id]));
+  const pending=approvals.filter(a=>a.status==="pending");
+  const completed=tasks.filter(t=>t.status==="completed");
+  $("aiMetricTasks").textContent=tasks.length.toLocaleString("fa-IR");
+  $("aiMetricApprovals").textContent=pending.length.toLocaleString("fa-IR");
+  $("aiMetricExecuted").textContent=completed.length.toLocaleString("fa-IR");
+  $("aiMetricAgents").textContent=roster.filter(a=>a.enabled).length.toLocaleString("fa-IR");
+  $("aiAgentGrid").innerHTML=roster.map(a=>'<div class="ai-agent"><strong>'+esc(a.name_fa||a.id)+'</strong><small>'+esc(a.description_fa||a.name_en||"عامل تخصصی")+'</small><span class="ai-state">'+esc(aiAgentStatusFa[a.status]||a.status||"نامشخص")+'</span></div>').join("")||'<div class="ai-empty">اطلاعات عامل‌ها در دسترس نیست.</div>';
+  $("aiTaskList").innerHTML=tasks.length?tasks.map(t=>{
+   const label=aiStatusFa[t.status]||t.status;
+   const progress=Math.max(0,Math.min(100,Number(t.progress)||0));
+   return '<article class="ai-task"><div class="ai-task-head"><strong>'+esc(t.title)+'</strong><span class="ai-state">'+esc(label)+'</span></div><p>'+esc(t.description||"")+'</p><div class="ai-progress"><span style="width:'+progress+'%"></span></div><div class="ai-progress-note">مسئول: '+esc(names[t.assigned_agent_id]||t.assigned_agent_id||"مدیر هوشمند")+' · اولویت: '+esc(aiPriorityFa[t.priority]||t.priority||"عادی")+' · پیشرفت ثبت‌شده: '+progress.toLocaleString("fa-IR")+'٪ · '+esc(aiDate(t.created_at))+'</div></article>';
+  }).join(""):'<div class="ai-empty">هنوز وظیفه‌ای در دیتابیس ثبت نشده است.</div>';
+  $("aiApprovalList").innerHTML=pending.length?pending.map(a=>'<div class="ai-history-item"><strong>'+esc(a.summary_fa)+'</strong><br><span class="muted">نوع: '+esc(a.action_type)+' · '+esc(aiDate(a.requested_at))+'</span></div>').join(""):'<div class="ai-empty">درخواست تأیید معلقی وجود ندارد.</div>';
+  $("aiHistoryList").innerHTML=events.length?events.map(e=>'<div class="ai-history-item"><strong>'+esc(e.message_fa||e.event_type)+'</strong><br><span class="muted">'+esc(names[e.agent_id]||e.agent_id||"مدیر مرکزی")+' · '+esc(aiDate(e.created_at))+'</span></div>').join(""):'<div class="ai-empty">هنوز رویدادی در تاریخچه ثبت نشده است.</div>';
+  const queued=tasks.filter(t=>["queued","planning","running"].includes(t.status)).length;
+  $("aiManagerReport").innerHTML='<div class="ai-empty"><strong>گزارش وضعیت واقعی تیم</strong><br>کل وظایف: '+tasks.length.toLocaleString("fa-IR")+' · در صف یا برنامه‌ریزی: '+queued.toLocaleString("fa-IR")+' · نیازمند بازبینی: '+pending.length.toLocaleString("fa-IR")+' · تکمیل‌شده: '+completed.length.toLocaleString("fa-IR")+'<br><br>مدیر مرکزی درخواست‌ها را با قوانین داخلی دسته‌بندی می‌کند. موتور مدل زبانی خارجی هنوز متصل نیست؛ بنابراین هیچ تحلیل زبانی یا اجرای خودکاری ادعا نمی‌شود.</div>';
+  $("aiTaskMessage").textContent="اتصال دیتابیس فعال است · مدل زبانی خارجی غیرفعال · اجرای خودکار خاموش";
+ }catch(err){
+  $("aiTaskMessage").textContent="اتصال به موتور وظایف برقرار نشد: "+(err.message||"خطای نامشخص");
+  $("aiTaskList").innerHTML='<div class="ai-empty">اطلاعات از دیتابیس دریافت نشد. دوباره به‌روزرسانی کن.</div>';
+ }finally{aiBackendBusy=false;}
+}
+$("aiTaskForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const description=$("aiTaskDescription").value.trim();if(!description)return;
- const agent=EX1_AI_AGENTS.find(a=>a.id===$("aiTaskAssignee").value)||EX1_AI_AGENTS[0];
- const priorities={normal:"عادی",high:"بالا",urgent:"فوری"};
- const tasks=readAiTasks();
- tasks.push({id:"preview-"+Date.now(),title:description.length>72?description.slice(0,69)+"…":description,description,assignee:agent.id,assigneeName:agent.name,priority:$("aiTaskPriority").value,priorityLabel:priorities[$("aiTaskPriority").value]||"عادی",createdAt:new Date().toISOString(),createdAtLabel:new Date().toLocaleString("fa-IR"),status:"queued_preview"});
- if(!writeAiTasks(tasks)){$("aiTaskMessage").textContent="ذخیره محلی ممکن نشد؛ فضای ذخیره‌سازی مرورگر را بررسی کن.";return;}
- $("aiTaskDescription").value="";
- $("aiTaskMessage").textContent="وظیفه در تاریخچه محلی ثبت شد؛ هنوز به هیچ عامل هوش مصنوعی ارسال یا اجرا نشده است.";
- renderAiCenter();
+ const description=$("aiTaskDescription").value.trim();
+ if(description.length<3)return;
+ const priority=$("aiTaskPriority").value;
+ const requested_agent_id=$("aiTaskAssignee").value||"manager";
+ const title=description.length>72?description.slice(0,69)+"…":description;
+ const button=$("aiTaskForm").querySelector('button[type="submit"]');
+ button.disabled=true;
+ $("aiTaskMessage").textContent="در حال ثبت امن وظیفه در دیتابیس...";
+ try{
+  const result=await aiApi("create",{title,description,priority,requested_agent_id});
+  $("aiTaskDescription").value="";
+  $("aiTaskMessage").textContent=result.message||"وظیفه در دیتابیس ثبت شد.";
+  toast(result.approval_required?"وظیفه برای بازبینی مالک ثبت شد.":"وظیفه در صف دیتابیس ثبت شد.");
+  await renderAiCenter();
+ }catch(err){
+  $("aiTaskMessage").textContent="ثبت وظیفه انجام نشد: "+(err.message||"خطای نامشخص");
+ }finally{button.disabled=false;}
 });
-$("aiClearHistory").addEventListener("click",()=>{
- if(!confirm("تمام وظایف ذخیره‌شده فقط در همین مرورگر پاک شوند؟"))return;
- try{localStorage.removeItem(AI_TASK_STORAGE_KEY);renderAiCenter();toast("سوابق محلی AI پاک شد.");}catch{toast("پاک‌کردن سوابق ممکن نشد.");}
-});
+$("aiClearHistory").addEventListener("click",()=>renderAiCenter());
 
 async function refreshSession(){
  const {data,error}=await sb.auth.getUser();
