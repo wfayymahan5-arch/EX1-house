@@ -44,6 +44,9 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 @keyframes ex1ToastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+/* AI CENTER preview */
+.ai-shell{display:grid;gap:14px}.ai-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ai-metric{padding:14px;border:1px solid #554078;border-radius:13px;background:linear-gradient(145deg,#211832,#10101b)}.ai-metric small{display:block;color:var(--muted)}.ai-metric strong{display:block;font-size:24px;margin-top:5px}.ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ai-panel{min-width:0;padding:15px;border:1px solid #49366e;border-radius:14px;background:#100f1b}.ai-panel h3{margin:0 0 12px;font-size:16px}.ai-agent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.ai-agent{padding:11px;border:1px solid #39304f;border-radius:11px;background:#171426}.ai-agent strong{display:block;font-size:13px}.ai-agent small{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.7}.ai-state{display:inline-block;margin-top:8px;padding:3px 8px;border-radius:20px;background:#2c263d;color:#d7c6ff;font-size:10px}.ai-task{padding:12px;margin:9px 0;border:1px solid var(--line);border-radius:11px;background:#151321}.ai-task-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.ai-task p{margin:8px 0;color:var(--muted);font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.ai-progress{height:7px;border-radius:10px;background:#29243a;overflow:hidden}.ai-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#22d3ee)}.ai-form{display:grid;gap:9px}.ai-form textarea,.ai-form select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#090910;color:var(--text);font:inherit}.ai-form textarea{min-height:100px;resize:vertical}.ai-form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.ai-history-item{padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.8}.ai-empty{padding:18px;text-align:center;border:1px dashed #38384c;border-radius:11px;color:var(--muted);font-size:12px}.ai-prototype{border:1px solid #8a642c;background:#332713;color:#ffe0a3;padding:11px 13px;border-radius:11px;font-size:12px;line-height:1.9}.ai-progress-note{font-size:11px;color:var(--muted);margin-top:7px}@media(max-width:760px){.ai-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-grid{grid-template-columns:1fr}.ai-agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.ai-form-row{grid-template-columns:1fr}.ai-agent-grid{grid-template-columns:1fr}}
+
 </style>
 <style id="ex1-admin-gaming-motion-v1">
 :root{--bg:#0B0B12;--panel:#171725;--purple:#8B5CF6;--cyan:#8B5CF6}
@@ -289,6 +292,49 @@ body{min-height:100dvh;min-width:0;width:100%;overflow-x:clip;overflow-y:auto;ov
 <section class="section tab hidden" id="settings"><h2>تنظیمات ظاهری سایت</h2><p class="muted">رنگ‌ها فقط با مجوز settings.manage ذخیره می‌شوند.</p><form id="themeForm"><div class="colorgrid">
 <label class="colorfield">پس‌زمینه اصلی<input type="color" id="background_color"></label><label class="colorfield">پس‌زمینه کارت‌ها<input type="color" id="surface_color"></label><label class="colorfield">رنگ متن اصلی<input type="color" id="primary_text_color"></label><label class="colorfield">رنگ متن فرعی<input type="color" id="secondary_text_color"></label><label class="colorfield">رنگ تأکیدی<input type="color" id="accent_color"></label>
 </div><button class="btn primary" id="saveTheme" type="submit" style="margin-top:14px">ذخیره تنظیمات</button></form><div id="themeMessage" class="muted" style="margin-top:10px"></div></section>
+<section class="section tab hidden" id="ai">
+ <div class="row"><div><h2>AI CENTER · مرکز فرماندهی هوش مصنوعی</h2><p class="muted">مدیریت مأموریت‌ها، اعضای تیم، گزارش‌ها و درخواست‌های تأیید.</p></div><span class="tag">نسخه آزمایشی</span></div>
+ <div class="ai-prototype">⚠️ نمونه اولیه رابط کاربری: فعلاً هیچ عامل هوش مصنوعی واقعاً اجرا نمی‌شود. وظایف این نسخه فقط در حافظه محلی همین مرورگر ذخیره می‌شوند؛ هنوز به AI، دیتابیس یا سیستم اجرای وظایف متصل نیستند. درصد پیشرفت ساختگی نمایش داده نمی‌شود.</div>
+ <div class="ai-shell">
+  <div class="ai-metrics">
+   <div class="ai-metric"><small>اعضای تیم</small><strong id="aiMetricAgents">۹</strong></div>
+   <div class="ai-metric"><small>وظایف ثبت‌شده</small><strong id="aiMetricTasks">۰</strong></div>
+   <div class="ai-metric"><small>نیازمند تأیید</small><strong id="aiMetricApprovals">۰</strong></div>
+   <div class="ai-metric"><small>اجراشده توسط AI</small><strong id="aiMetricExecuted">۰</strong></div>
+  </div>
+  <div class="ai-grid">
+   <div class="ai-panel">
+    <h3>✚ ثبت وظیفه جدید</h3>
+    <form id="aiTaskForm" class="ai-form">
+     <textarea id="aiTaskDescription" maxlength="2000" required placeholder="وظیفه را برای تیم توضیح بده؛ مثلاً: مشکلات ثبت‌نام روم‌ها را بررسی کن و گزارش بده."></textarea>
+     <div class="ai-form-row">
+      <select id="aiTaskAssignee"><option value="manager">واگذاری به AI Manager</option><option value="room">AI Room Manager</option><option value="wallet">AI Wallet Manager</option><option value="economy">AI Economy Manager</option><option value="daily">AI Daily Inspector</option><option value="image">AI Image Moderator</option><option value="security">AI Security</option><option value="tester">AI Tester</option><option value="analytics">AI Analytics</option></select>
+      <select id="aiTaskPriority"><option value="normal">اولویت عادی</option><option value="high">اولویت بالا</option><option value="urgent">فوری</option></select>
+     </div>
+     <button class="btn primary" type="submit">ثبت در صف آزمایشی</button>
+     <p class="muted" id="aiTaskMessage" aria-live="polite">در این نسخه فقط ثبت محلی انجام می‌شود؛ تحلیل و اجرا پس از اتصال موتور AI فعال خواهد شد.</p>
+    </form>
+   </div>
+   <div class="ai-panel">
+    <h3>📈 نوار وظایف و پیشرفت</h3>
+    <div id="aiTaskList" class="ai-empty">هنوز وظیفه‌ای ثبت نشده است.</div>
+    <p class="ai-progress-note">نوار پیشرفت تا زمان اتصال اجرای واقعی، صفر باقی می‌ماند.</p>
+   </div>
+  </div>
+  <div class="ai-panel">
+   <div class="row"><h3>👥 اعضای تیم هوش مصنوعی</h3><span class="muted">۹ عامل تخصصی</span></div>
+   <div id="aiAgentGrid" class="ai-agent-grid"></div>
+  </div>
+  <div class="ai-grid">
+   <div class="ai-panel"><h3>🧾 گزارش AI Manager</h3><div id="aiManagerReport" class="ai-empty">پس از اتصال موتور AI، گزارش‌های واقعی تیم اینجا نمایش داده می‌شوند.</div></div>
+   <div class="ai-panel"><h3>⏳ درخواست‌های نیازمند تأیید</h3><div id="aiApprovalList" class="ai-empty">در نسخه آزمایشی هنوز هیچ درخواست اجرایی ثبت نشده است.</div></div>
+  </div>
+  <div class="ai-panel">
+   <div class="row"><h3>🕘 Task History · تاریخچه وظایف</h3><button class="btn" type="button" id="aiClearHistory">پاک‌کردن سوابق محلی</button></div>
+   <div id="aiHistoryList" class="ai-empty">تاریخچه وظایف این مرورگر اینجا نمایش داده می‌شود.</div>
+  </div>
+ </div>
+</section>
 </main></div></div><footer><span translate="no">EX1 LEGEND</span> · پنل مدیریت متصل به Supabase</footer></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script><script src="/supabase-config.js"></script>
 <script>
@@ -298,12 +344,12 @@ document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.pre
 document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const labels={overview:"نمای کلی",tournaments:"مسابقات",rooms:"روم‌ها",results:"نتایج",registrations:"ثبت‌نام‌ها",teams:"تیم‌ها",users:"کاربران",social:"مدیریت اجتماعی",moderation:"بررسی هوشمند محتوا",wallet:"کیف امتیاز",settings:"تنظیمات"};
+const labels={ai:"مرکز هوش مصنوعی",overview:"نمای کلی",tournaments:"مسابقات",rooms:"روم‌ها",results:"نتایج",registrations:"ثبت‌نام‌ها",teams:"تیم‌ها",users:"کاربران",social:"مدیریت اجتماعی",moderation:"بررسی هوشمند محتوا",wallet:"کیف امتیاز",settings:"تنظیمات"};
 let permissions={},isOwner=false;
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3200);}
 function table(headers,rows){if(!rows.length)return '<div class="empty">هنوز داده‌ای ثبت نشده است.</div>';return '<div class="tablewrap"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';}
 function row(cells){return '<tr>'+cells.map(x=>'<td>'+x+'</td>').join("")+'</tr>';}
-function showTab(id){document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("hidden",s.id!==id));document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="results"){loadResultsOverview();if(permissions["results.manage"])loadResultRooms().then(loadResultReviewQueue);}}
+function showTab(id){if(id==="ai")renderAiCenter();document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("hidden",s.id!==id));document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="results"){loadResultsOverview();if(permissions["results.manage"])loadResultRooms().then(loadResultReviewQueue);}}
 function addNav(id){const b=document.createElement("button");b.type="button";b.dataset.tab=id;b.textContent=labels[id];b.onclick=()=>showTab(id);$("nav").appendChild(b);}
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error)throw error;return data||[];}
 let roomTournamentCache=[];
@@ -927,7 +973,7 @@ async function applyAccessInternal(user){
  list.forEach(p=>permissions[p.permission_code]=p.is_allowed===true);
  // The owner has full access after the server-side owner check above.
  if(isOwner){permissions["results.view"]=true;permissions["results.manage"]=true;}
- const allowedTabs=["overview"];
+ const allowedTabs=["overview"];if(isOwner)allowedTabs.push("ai");
  if(permissions["tournaments.view"]||permissions["tournaments.create"])allowedTabs.push("tournaments");
  if(permissions["rooms.view"]||permissions["rooms.manage"])allowedTabs.push("rooms");
  if(permissions["results.view"]||permissions["results.manage"])allowedTabs.push("results");
@@ -1197,6 +1243,49 @@ $("tournamentForm").addEventListener("submit",async e=>{
 async function loadRoomsIfAllowed(){
  if(permissions["rooms.view"]||permissions["rooms.manage"])await loadRooms();
 }
+const EX1_AI_AGENTS=[
+ {id:"manager",name:"AI Manager",role:"دریافت درخواست‌ها، تحلیل اولیه، تقسیم وظایف و جمع‌بندی گزارش کل تیم"},
+ {id:"room",name:"AI Room Manager",role:"بررسی روم‌ها، ظرفیت، ثبت‌نام‌ها، زمان‌بندی و دسترسی ورود"},
+ {id:"wallet",name:"AI Wallet Manager",role:"کنترل دفترکل Stars، مغایرت موجودی و تراکنش‌ها"},
+ {id:"economy",name:"AI Economy Manager",role:"کنترل امتیازها، ورودی‌ها و جوایز مجازی"},
+ {id:"daily",name:"AI Daily Inspector",role:"بازرسی روزانه اپلیکیشن، پنل و سرویس‌های متصل"},
+ {id:"image",name:"AI Image Moderator",role:"بررسی تصاویر نامرتبط، مشکوک یا ناقض قوانین"},
+ {id:"security",name:"AI Security",role:"ارزیابی امنیت حساب‌ها، مجوزها و مسیرهای حساس"},
+ {id:"tester",name:"AI Tester",role:"آزمایش قابلیت‌ها، سناریوها و شناسایی باگ‌ها"},
+ {id:"analytics",name:"AI Analytics",role:"تحلیل روندها، شاخص‌ها و عملکرد کلی اپلیکیشن"}
+];
+const AI_TASK_STORAGE_KEY="ex1_ai_center_preview_tasks_v1";
+function readAiTasks(){try{const v=JSON.parse(localStorage.getItem(AI_TASK_STORAGE_KEY)||"[]");return Array.isArray(v)?v:[];}catch{return [];}}
+function writeAiTasks(items){try{localStorage.setItem(AI_TASK_STORAGE_KEY,JSON.stringify(items));return true;}catch{return false;}}
+function renderAiCenter(){
+ if(!$("aiTaskList"))return;
+ const tasks=readAiTasks();
+ $("aiMetricTasks").textContent=tasks.length.toLocaleString("fa-IR");
+ $("aiMetricApprovals").textContent="۰";
+ $("aiMetricExecuted").textContent="۰";
+ $("aiMetricAgents").textContent=EX1_AI_AGENTS.length.toLocaleString("fa-IR");
+ $("aiAgentGrid").innerHTML=EX1_AI_AGENTS.map(a=>'<div class="ai-agent"><strong>'+esc(a.name)+'</strong><small>'+esc(a.role)+'</small><span class="ai-state">در انتظار اتصال</span></div>').join("");
+ $("aiTaskList").innerHTML=tasks.length?tasks.slice().reverse().map(t=>'<article class="ai-task"><div class="ai-task-head"><strong>'+esc(t.title)+'</strong><span class="ai-state">ثبت‌شده · اجرا نشده</span></div><p>'+esc(t.description)+'</p><div class="ai-progress"><span></span></div><div class="ai-progress-note">مسئول: '+esc(t.assigneeName)+' · اولویت: '+esc(t.priorityLabel)+' · پیشرفت واقعی: ۰٪</div></article>').join(""):'<div class="ai-empty">هنوز وظیفه‌ای ثبت نشده است.</div>';
+ $("aiHistoryList").innerHTML=tasks.length?tasks.slice().reverse().map(t=>'<div class="ai-history-item"><strong>'+esc(t.title)+'</strong><br><span class="muted">'+esc(t.createdAtLabel)+' · '+esc(t.assigneeName)+' · ثبت محلی، بدون اجرا</span></div>').join(""):'<div class="ai-empty">تاریخچه وظایف این مرورگر اینجا نمایش داده می‌شود.</div>';
+ $("aiManagerReport").innerHTML=tasks.length?'<div class="ai-empty">AI Manager هنوز به موتور اجرا متصل نیست. '+tasks.length.toLocaleString("fa-IR")+' وظیفه در صف محلی مرورگر ثبت شده و هیچ‌کدام اجرا نشده‌اند.</div>':'<div class="ai-empty">پس از اتصال موتور AI، گزارش‌های واقعی تیم اینجا نمایش داده می‌شوند.</div>';
+}
+$("aiTaskForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const description=$("aiTaskDescription").value.trim();if(!description)return;
+ const agent=EX1_AI_AGENTS.find(a=>a.id===$("aiTaskAssignee").value)||EX1_AI_AGENTS[0];
+ const priorities={normal:"عادی",high:"بالا",urgent:"فوری"};
+ const tasks=readAiTasks();
+ tasks.push({id:"preview-"+Date.now(),title:description.length>72?description.slice(0,69)+"…":description,description,assignee:agent.id,assigneeName:agent.name,priority:$("aiTaskPriority").value,priorityLabel:priorities[$("aiTaskPriority").value]||"عادی",createdAt:new Date().toISOString(),createdAtLabel:new Date().toLocaleString("fa-IR"),status:"queued_preview"});
+ if(!writeAiTasks(tasks)){$("aiTaskMessage").textContent="ذخیره محلی ممکن نشد؛ فضای ذخیره‌سازی مرورگر را بررسی کن.";return;}
+ $("aiTaskDescription").value="";
+ $("aiTaskMessage").textContent="وظیفه در تاریخچه محلی ثبت شد؛ هنوز به هیچ عامل هوش مصنوعی ارسال یا اجرا نشده است.";
+ renderAiCenter();
+});
+$("aiClearHistory").addEventListener("click",()=>{
+ if(!confirm("تمام وظایف ذخیره‌شده فقط در همین مرورگر پاک شوند؟"))return;
+ try{localStorage.removeItem(AI_TASK_STORAGE_KEY);renderAiCenter();toast("سوابق محلی AI پاک شد.");}catch{toast("پاک‌کردن سوابق ممکن نشد.");}
+});
+
 async function refreshSession(){
  const {data,error}=await sb.auth.getUser();
  if(error||!data.user){$("appView").classList.add("hidden");$("authView").classList.remove("hidden");return;}
