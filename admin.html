@@ -308,7 +308,7 @@ body{min-height:100dvh;min-width:0;width:100%;overflow-x:clip;overflow-y:auto;ov
     <form id="aiTaskForm" class="ai-form">
      <textarea id="aiTaskDescription" maxlength="2000" required placeholder="وظیفه را برای تیم توضیح بده؛ مثلاً: مشکلات ثبت‌نام روم‌ها را بررسی کن و گزارش بده."></textarea>
      <div class="ai-form-row">
-      <select id="aiTaskAssignee"><option value="manager">واگذاری به AI Manager</option><option value="room">AI Room Manager</option><option value="wallet">AI Wallet Manager</option><option value="economy">AI Economy Manager</option><option value="daily">AI Daily Inspector</option><option value="image">AI Image Moderator</option><option value="security">AI Security</option><option value="tester">AI Tester</option><option value="analytics">AI Analytics</option></select>
+      <select id="aiTaskAssignee"><option value="manager">واگذاری به مدیر هوشمند (AI Manager)</option><option value="room">مدیر روم‌ها (AI Room Manager)</option><option value="wallet">مدیر کیف پول و ستاره‌ها (AI Wallet Manager)</option><option value="economy">مدیر اقتصاد و پاداش‌ها (AI Economy Manager)</option><option value="daily">بازرس روزانه (AI Daily Inspector)</option><option value="image">ناظر تصاویر (AI Image Moderator)</option><option value="security">مسئول امنیت (AI Security)</option><option value="tester">آزمایشگر هوشمند (AI Tester)</option><option value="analytics">تحلیلگر داده‌ها (AI Analytics)</option></select>
       <select id="aiTaskPriority"><option value="normal">اولویت عادی</option><option value="high">اولویت بالا</option><option value="urgent">فوری</option></select>
      </div>
      <button class="btn primary" type="submit">ثبت در صف آزمایشی</button>
@@ -326,7 +326,7 @@ body{min-height:100dvh;min-width:0;width:100%;overflow-x:clip;overflow-y:auto;ov
    <div id="aiAgentGrid" class="ai-agent-grid"></div>
   </div>
   <div class="ai-grid">
-   <div class="ai-panel"><h3>🧾 گزارش AI Manager</h3><div id="aiManagerReport" class="ai-empty">پس از اتصال موتور AI، گزارش‌های واقعی تیم اینجا نمایش داده می‌شوند.</div></div>
+   <div class="ai-panel"><h3>🧾 گزارش مدیر هوشمند (AI Manager)</h3><div id="aiManagerReport" class="ai-empty">پس از اتصال موتور AI، گزارش‌های واقعی تیم اینجا نمایش داده می‌شوند.</div></div>
    <div class="ai-panel"><h3>⏳ درخواست‌های نیازمند تأیید</h3><div id="aiApprovalList" class="ai-empty">در نسخه آزمایشی هنوز هیچ درخواست اجرایی ثبت نشده است.</div></div>
   </div>
   <div class="ai-panel">
@@ -1244,15 +1244,15 @@ async function loadRoomsIfAllowed(){
  if(permissions["rooms.view"]||permissions["rooms.manage"])await loadRooms();
 }
 const EX1_AI_AGENTS=[
- {id:"manager",name:"AI Manager",role:"دریافت درخواست‌ها، تحلیل اولیه، تقسیم وظایف و جمع‌بندی گزارش کل تیم"},
- {id:"room",name:"AI Room Manager",role:"بررسی روم‌ها، ظرفیت، ثبت‌نام‌ها، زمان‌بندی و دسترسی ورود"},
- {id:"wallet",name:"AI Wallet Manager",role:"کنترل دفترکل Stars، مغایرت موجودی و تراکنش‌ها"},
- {id:"economy",name:"AI Economy Manager",role:"کنترل امتیازها، ورودی‌ها و جوایز مجازی"},
- {id:"daily",name:"AI Daily Inspector",role:"بازرسی روزانه اپلیکیشن، پنل و سرویس‌های متصل"},
- {id:"image",name:"AI Image Moderator",role:"بررسی تصاویر نامرتبط، مشکوک یا ناقض قوانین"},
- {id:"security",name:"AI Security",role:"ارزیابی امنیت حساب‌ها، مجوزها و مسیرهای حساس"},
- {id:"tester",name:"AI Tester",role:"آزمایش قابلیت‌ها، سناریوها و شناسایی باگ‌ها"},
- {id:"analytics",name:"AI Analytics",role:"تحلیل روندها، شاخص‌ها و عملکرد کلی اپلیکیشن"}
+ {id:"manager",name:"مدیر هوشمند (AI Manager)",role:"دریافت درخواست‌ها، تحلیل اولیه، تقسیم وظایف و جمع‌بندی گزارش کل تیم"},
+ {id:"room",name:"مدیر روم‌ها (AI Room Manager)",role:"بررسی روم‌ها، ظرفیت، ثبت‌نام‌ها، زمان‌بندی و دسترسی ورود"},
+ {id:"wallet",name:"مدیر کیف پول و ستاره‌ها (AI Wallet Manager)",role:"کنترل دفترکل Stars، مغایرت موجودی و تراکنش‌ها"},
+ {id:"economy",name:"مدیر اقتصاد و پاداش‌ها (AI Economy Manager)",role:"کنترل امتیازها، ورودی‌ها و جوایز مجازی"},
+ {id:"daily",name:"بازرس روزانه (AI Daily Inspector)",role:"بازرسی روزانه اپلیکیشن، پنل و سرویس‌های متصل"},
+ {id:"image",name:"ناظر تصاویر (AI Image Moderator)",role:"بررسی تصاویر نامرتبط، مشکوک یا ناقض قوانین"},
+ {id:"security",name:"مسئول امنیت (AI Security)",role:"ارزیابی امنیت حساب‌ها، مجوزها و مسیرهای حساس"},
+ {id:"tester",name:"آزمایشگر هوشمند (AI Tester)",role:"آزمایش قابلیت‌ها، سناریوها و شناسایی باگ‌ها"},
+ {id:"analytics",name:"تحلیلگر داده‌ها (AI Analytics)",role:"تحلیل روندها، شاخص‌ها و عملکرد کلی اپلیکیشن"}
 ];
 const AI_TASK_STORAGE_KEY="ex1_ai_center_preview_tasks_v1";
 function readAiTasks(){try{const v=JSON.parse(localStorage.getItem(AI_TASK_STORAGE_KEY)||"[]");return Array.isArray(v)?v:[];}catch{return [];}}
@@ -1267,7 +1267,7 @@ function renderAiCenter(){
  $("aiAgentGrid").innerHTML=EX1_AI_AGENTS.map(a=>'<div class="ai-agent"><strong>'+esc(a.name)+'</strong><small>'+esc(a.role)+'</small><span class="ai-state">در انتظار اتصال</span></div>').join("");
  $("aiTaskList").innerHTML=tasks.length?tasks.slice().reverse().map(t=>'<article class="ai-task"><div class="ai-task-head"><strong>'+esc(t.title)+'</strong><span class="ai-state">ثبت‌شده · اجرا نشده</span></div><p>'+esc(t.description)+'</p><div class="ai-progress"><span></span></div><div class="ai-progress-note">مسئول: '+esc(t.assigneeName)+' · اولویت: '+esc(t.priorityLabel)+' · پیشرفت واقعی: ۰٪</div></article>').join(""):'<div class="ai-empty">هنوز وظیفه‌ای ثبت نشده است.</div>';
  $("aiHistoryList").innerHTML=tasks.length?tasks.slice().reverse().map(t=>'<div class="ai-history-item"><strong>'+esc(t.title)+'</strong><br><span class="muted">'+esc(t.createdAtLabel)+' · '+esc(t.assigneeName)+' · ثبت محلی، بدون اجرا</span></div>').join(""):'<div class="ai-empty">تاریخچه وظایف این مرورگر اینجا نمایش داده می‌شود.</div>';
- $("aiManagerReport").innerHTML=tasks.length?'<div class="ai-empty">AI Manager هنوز به موتور اجرا متصل نیست. '+tasks.length.toLocaleString("fa-IR")+' وظیفه در صف محلی مرورگر ثبت شده و هیچ‌کدام اجرا نشده‌اند.</div>':'<div class="ai-empty">پس از اتصال موتور AI، گزارش‌های واقعی تیم اینجا نمایش داده می‌شوند.</div>';
+ $("aiManagerReport").innerHTML=tasks.length?'<div class="ai-empty">مدیر هوشمند هنوز به موتور اجرا متصل نیست. '+tasks.length.toLocaleString("fa-IR")+' وظیفه در صف محلی مرورگر ثبت شده و هیچ‌کدام اجرا نشده‌اند.</div>':'<div class="ai-empty">پس از اتصال موتور AI، گزارش‌های واقعی تیم اینجا نمایش داده می‌شوند.</div>';
 }
 $("aiTaskForm").addEventListener("submit",e=>{
  e.preventDefault();
