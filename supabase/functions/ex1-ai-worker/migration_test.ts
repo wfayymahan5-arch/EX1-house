@@ -19,6 +19,7 @@ Deno.test("worker RPCs are restricted to service_role", () => {
 
 Deno.test("claim uses bounded retries and concurrent-safe row locking", () => {
   assertStringIncludes(migration, "attempt_count < 3");
+  assertStringIncludes(migration, "check (attempt_count between 0 and 3)");
   assertStringIncludes(migration, "worker_id is not null");
   assertStringIncludes(migration, "locked_at is null or locked_at < now() - interval '10 minutes'");
   assertStringIncludes(migration, "limit 1");
