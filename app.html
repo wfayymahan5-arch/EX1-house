@@ -2182,7 +2182,7 @@ async function loadRanking(){
  });
  const allRanked=[...grouped.entries()].map(([userId,rows])=>({userId,...ex1RankPlayer(rows)}));
  const ownerIds=new Set();
- if(allRanked.length){const {data:badges,error:badgeError}=await sb.rpc("ex1_public_role_badges",{p_user_ids:allRanked.map(p=>p.userId)});if(!badgeError)(badges||[]).filter(x=>x.badge_type==="owner").forEach(x=>ownerIds.add(x.user_id));}
+ for(let offset=0;offset<allRanked.length;offset+=100){const batch=allRanked.slice(offset,offset+100);const {data:badges,error:badgeError}=await sb.rpc("ex1_public_role_badges",{p_user_ids:batch.map(p=>p.userId)});if(!badgeError)(badges||[]).filter(x=>x.badge_type==="owner").forEach(x=>ownerIds.add(x.user_id));}
  const ranked=allRanked.filter(p=>!ownerIds.has(p.userId));
  const tierOrder={new:0,noob:1,player:2,pro:3,master:4,legend:5,god:6};
  ranked.sort((a,b)=>
