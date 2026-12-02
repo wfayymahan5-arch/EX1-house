@@ -17,7 +17,7 @@ $$;
 -- proving its in-function role guard also rejects callers outside service_role.
 grant execute on function public.ex1_ai_worker_claim_task(text) to anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', false);
-do $
+do $$
 begin
   begin
     perform public.ex1_ai_worker_claim_task('ci-worker');
