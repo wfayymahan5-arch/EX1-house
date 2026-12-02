@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
-import { constantTimeEqual, isSensitive, isSafeAgent } from "./policy.ts";
+import { constantTimeEqual, isSensitive, isSafeAgent, redactSensitiveText } from "./policy.ts";
 
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -20,9 +20,9 @@ async function generateReport(title: string, description: string): Promise<{ rep
     "If the request requires access or actions you do not have, say so clearly.",
     "",
     "TASK TITLE:",
-    title.slice(0, 140),
+    redactSensitiveText(title.slice(0, 140)),
     "TASK DESCRIPTION:",
-    description.slice(0, MAX_TASK_CHARS),
+    redactSensitiveText(description.slice(0, MAX_TASK_CHARS)),
   ].join("\n");
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
