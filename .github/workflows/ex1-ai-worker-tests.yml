@@ -1,4 +1,4 @@
-name: EX1 AI Worker Policy Tests
+name: EX1 AI Worker Safety and PostgreSQL Tests
 
 on:
   push:
