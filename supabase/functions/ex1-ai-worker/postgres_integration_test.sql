@@ -1,4 +1,37 @@
 -- End-to-end behavior checks against an ephemeral PostgreSQL 17 CI database.
+-- Verify that application roles cannot execute the worker RPCs directly.
+do $
+begin
+  if has_function_privilege('anon', 'public.ex1_ai_worker_claim_task(text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.ex1_ai_worker_claim_task(text)', 'EXECUTE')
+     or not has_function_privilege('service_role', 'public.ex1_ai_worker_claim_task(text)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.ex1_ai_worker_finish_task(uuid,text,text,text,text,text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.ex1_ai_worker_finish_task(uuid,text,text,text,text,text)', 'EXECUTE')
+     or not has_function_privilege('service_role', 'public.ex1_ai_worker_finish_task(uuid,text,text,text,text,text)', 'EXECUTE') then
+    raise exception 'function_execute_grants_are_not_restricted';
+  end if;
+end;
+$;
+
+-- Temporarily grant the function to anon only inside this disposable test DB,
+-- proving its in-function role guard also rejects callers outside service_role.
+grant execute on function public.ex1_ai_worker_claim_task(text) to anon;
+set role anon;
+do $
+begin
+  begin
+    perform public.ex1_ai_worker_claim_task('ci-worker');
+    raise exception 'non_service_role_claim_was_not_rejected';
+  exception when insufficient_privilege then
+    null;
+  end;
+end;
+$;
+reset role;
+revoke execute on function public.ex1_ai_worker_claim_task(text) from anon;
+
+-- Simulate the role PostgREST sets after validating the service-role JWT.
+set role service_role;
 do $$
 declare
   v_task jsonb;
@@ -16,25 +49,6 @@ declare
   v_ok boolean;
   i integer;
 begin
-  if has_function_privilege('anon', 'public.ex1_ai_worker_claim_task(text)', 'EXECUTE')
-     or has_function_privilege('authenticated', 'public.ex1_ai_worker_claim_task(text)', 'EXECUTE')
-     or not has_function_privilege('service_role', 'public.ex1_ai_worker_claim_task(text)', 'EXECUTE')
-     or has_function_privilege('anon', 'public.ex1_ai_worker_finish_task(uuid,text,text,text,text,text)', 'EXECUTE')
-     or has_function_privilege('authenticated', 'public.ex1_ai_worker_finish_task(uuid,text,text,text,text,text)', 'EXECUTE')
-     or not has_function_privilege('service_role', 'public.ex1_ai_worker_finish_task(uuid,text,text,text,text,text)', 'EXECUTE') then
-    raise exception 'function_execute_grants_are_not_restricted';
-  end if;
-
-  perform set_config('request.jwt.claim.role', 'anon', true);
-  begin
-    perform public.ex1_ai_worker_claim_task('ci-worker');
-    raise exception 'non_service_role_claim_was_not_rejected';
-  exception when insufficient_privilege then
-    null;
-  end;
-
-  perform set_config('request.jwt.claim.role', 'service_role', true);
-
   insert into private.ai_tasks(title, description, requested_by, assigned_agent_id)
   values ('Routine UI diagnostics', 'Read-only diagnostics for UI errors.', '00000000-0000-0000-0000-000000000001', 'tester')
   returning id into v_safe_id;
@@ -148,4 +162,5 @@ begin
 end;
 $$;
 
+reset role;
 select 'EX1 AI worker PostgreSQL integration checks passed' as result;
