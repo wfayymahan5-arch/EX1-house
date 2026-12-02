@@ -49,6 +49,7 @@ begin
            else 'قفل اجرای قبلی منقضی شد؛ وظیفه به صف بازگشت.' end,
          updated_at = now()
    where status = 'running'
+     and worker_id is not null
      and (locked_at is null or locked_at < now() - interval '10 minutes');
 
   select * into v_task
@@ -105,7 +106,8 @@ begin
   if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role'
      or p_worker_id is null
      or p_status is null
-     or p_status not in ('completed','failed','awaiting_approval') then
+     or p_status not in ('completed','failed','awaiting_approval')
+     or (p_status in ('completed','awaiting_approval') and coalesce(length(trim(p_report)), 0) = 0) then
     raise exception 'service_role_only_or_invalid_status' using errcode = '42501';
   end if;
 
