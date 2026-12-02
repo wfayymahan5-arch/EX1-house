@@ -25,6 +25,8 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Type-check worker entrypoint
+        run: deno check supabase/functions/ex1-ai-worker/index.ts
       - name: Run worker policy tests
         run: deno test --allow-read --no-check supabase/functions/ex1-ai-worker/policy_test.ts supabase/functions/ex1-ai-worker/migration_test.ts
 
