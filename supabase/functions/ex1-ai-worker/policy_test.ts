@@ -51,11 +51,12 @@ Deno.test("redacts common personal identifiers and credential formats", () => {
     "user: 123e4567-e89b-12d3-a456-426614174000",
     "Authorization: Bearer abc.def-123",
     "jwt: eyJhbGciOiJub25l.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signaturepart123456",
-    "api_key=AIzaSyExampleSecretKey123456789",
+    "api_key=AIzaSySecondExampleSecretKey123456789",
+    "loose key: AIzaSyExampleSecretKey123456789",
     "password=hunter2",
   ].join(" | ");
   const redacted = redactSensitiveText(input);
-  for (const raw of ["player@example.com", "09123456789", "123e4567-e89b-12d3-a456-426614174000", "abc.def-123", "eyJhbGciOiJub25l.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signaturepart123456", "AIzaSyExampleSecretKey123456789", "hunter2"]) {
+  for (const raw of ["player@example.com", "09123456789", "123e4567-e89b-12d3-a456-426614174000", "abc.def-123", "eyJhbGciOiJub25l.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signaturepart123456", "AIzaSySecondExampleSecretKey123456789", "AIzaSyExampleSecretKey123456789", "hunter2"]) {
     assertEquals(redacted.includes(raw), false, raw);
   }
   for (const marker of ["[email redacted]", "[phone redacted]", "[id redacted]", "[token redacted]", "[JWT redacted]", "[secret redacted]", "[credential redacted]"]) {
