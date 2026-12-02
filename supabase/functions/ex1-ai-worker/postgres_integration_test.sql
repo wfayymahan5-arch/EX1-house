@@ -16,7 +16,7 @@ $$;
 -- Temporarily grant the function to anon only inside this disposable test DB,
 -- proving its in-function role guard also rejects callers outside service_role.
 grant execute on function public.ex1_ai_worker_claim_task(text) to anon;
-select set_config('request.jwt.claims', '{"role":"anon"}', false);
+set role anon;
 do $$
 begin
   begin
@@ -27,10 +27,10 @@ begin
   end;
 end;
 $$;
+reset role;
 revoke execute on function public.ex1_ai_worker_claim_task(text) from anon;
 
 -- Simulate the role PostgREST sets after validating the service-role JWT.
-select set_config('request.jwt.claims', '{"role":"service_role"}', false);
 set role service_role;
 do $$
 declare
