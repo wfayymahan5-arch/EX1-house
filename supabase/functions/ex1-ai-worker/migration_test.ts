@@ -11,7 +11,7 @@ Deno.test("migration has a correctly delimited idempotent DO block", () => {
 });
 
 Deno.test("worker RPCs are restricted to service_role", () => {
-  assertStringIncludes(migration, "current_setting('request.jwt.claim.role', true)");
+  assertStringIncludes(migration, "current_setting('role', true)");
   assertStringIncludes(migration, "revoke all on function public.ex1_ai_worker_claim_task(text) from public, anon, authenticated");
   assertStringIncludes(migration, "grant execute on function public.ex1_ai_worker_claim_task(text) to service_role");
   assertStringIncludes(migration, "grant execute on function public.ex1_ai_worker_finish_task(uuid,text,text,text,text,text) to service_role");
