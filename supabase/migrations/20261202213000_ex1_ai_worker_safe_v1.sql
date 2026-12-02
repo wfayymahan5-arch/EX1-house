@@ -7,9 +7,19 @@ alter table private.ai_tasks
   add column if not exists locked_at timestamptz,
   add column if not exists worker_id text;
 
-alter table private.ai_tasks
-  add constraint ai_tasks_attempt_count_check
-  check (attempt_count between 0 and 5);
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+     where conname = 'ai_tasks_attempt_count_check'
+       and conrelid = 'private.ai_tasks'::regclass
+  ) then
+    alter table private.ai_tasks
+      add constraint ai_tasks_attempt_count_check
+      check (attempt_count between 0 and 5);
+  end if;
+end;
+$;
 
 create index if not exists ai_tasks_worker_claim_idx
   on private.ai_tasks (status, priority, created_at)
@@ -94,6 +104,7 @@ declare
 begin
   if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role'
      or p_worker_id is null
+     or p_status is null
      or p_status not in ('completed','failed','awaiting_approval') then
     raise exception 'service_role_only_or_invalid_status' using errcode = '42501';
   end if;
@@ -118,10 +129,13 @@ begin
   insert into private.ai_task_events(task_id, agent_id, event_type, message_fa, details)
   values (
     v_task.id, v_task.assigned_agent_id,
-    case p_status when 'completed' then 'completed' when 'failed' then 'failed' else 'approval_requested' end,
+    case when p_status = 'failed' and v_task.status = 'queued' then 'note'
+         when p_status = 'completed' then 'completed'
+         when p_status = 'failed' then 'failed'
+         else 'approval_requested' end,
     case p_status
       when 'completed' then 'گزارش تحلیل فقط‌خواندنی آماده شد.'
-      when 'failed' then 'اجرای وظیفه با خطا متوقف شد.'
+      when 'failed' then case when v_task.status = 'queued' then 'اجرای وظیفه ناموفق بود؛ برای تلاش مجدد به صف بازگشت.' else 'اجرای وظیفه پس از رسیدن به سقف تلاش‌ها متوقف شد.' end
       else 'وظیفه خارج از محدوده امن است و برای بررسی انسانی متوقف شد.'
     end,
     jsonb_build_object('worker_id', p_worker_id, 'model', p_model_name, 'error', left(coalesce(p_error,''),500))
