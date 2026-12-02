@@ -1,4 +1,4 @@
-name: EX1 AI Worker Safety and PostgreSQL Tests
+name: EX1 AI Worker Read-only Guardrails and PostgreSQL CI
 
 on:
   push:
