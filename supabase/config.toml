@@ -1,0 +1,4 @@
+# EX1 LEGEND Edge Function settings.
+# The worker authenticates every request with its own high-entropy header token.
+[functions.ex1-ai-worker]
+verify_jwt = false
