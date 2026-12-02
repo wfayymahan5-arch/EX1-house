@@ -57,6 +57,12 @@ begin
   values ('Wallet balance review', 'Inspect wallet balance.', '00000000-0000-0000-0000-000000000001', 'analytics')
   returning id into v_blocked_id;
 
+  insert into private.ai_tasks(title, description, requested_by, assigned_agent_id)
+  values ('Tournament room review', 'Inspect tournament room results.', '00000000-0000-0000-0000-000000000001', 'analytics');
+
+  insert into private.ai_tasks(title, description, requested_by, assigned_agent_id)
+  values ('Registration rewards', 'Review registration reward payments.', '00000000-0000-0000-0000-000000000001', 'tester');
+
   v_task := public.ex1_ai_worker_claim_task('ci-worker');
   if v_task is null or (v_task->>'id')::uuid <> v_safe_id then
     raise exception 'safe_task_not_claimed_or_sensitive_task_was_claimed';
