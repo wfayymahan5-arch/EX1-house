@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
-import { isSensitive, isSafeAgent } from "./policy.ts";
+import { constantTimeEqual, isSensitive, isSafeAgent } from "./policy.ts";
 
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -25,10 +25,10 @@ async function generateReport(title: string, description: string): Promise<{ rep
     description.slice(0, MAX_TASK_CHARS),
   ].join("\n");
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: { temperature: 0.2, maxOutputTokens: 1200 },
@@ -49,7 +49,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
   const expected = Deno.env.get("EX1_AI_WORKER_TOKEN") ?? "";
   const supplied = req.headers.get("x-ex1-worker-token") ?? "";
-  if (!expected || supplied.length !== expected.length || supplied !== expected) {
+  if (!expected || !constantTimeEqual(supplied, expected)) {
     return json(401, { error: "unauthorized" });
   }
 
