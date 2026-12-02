@@ -57,5 +57,7 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/functions/ex1-ai-worker/postgres_test_bootstrap.sql
       - name: Apply worker migration to ephemeral PostgreSQL
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261202213000_ex1_ai_worker_safe_v1.sql
+      - name: Verify migration is idempotent
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261202213000_ex1_ai_worker_safe_v1.sql
       - name: Verify claim, finish, retry, stale-lock and privilege behavior
         run: psql -v ON_ERROR_STOP=1 -f supabase/functions/ex1-ai-worker/postgres_integration_test.sql
