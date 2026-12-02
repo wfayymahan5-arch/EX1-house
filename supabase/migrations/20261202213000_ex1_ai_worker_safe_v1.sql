@@ -57,7 +57,7 @@ begin
      and assigned_agent_id in ('tester','security','daily','analytics')
      and attempt_count < 3
      and not (
-       (title || ' ' || description) ~* '(stars?|ستاره|کیف.?پول|wallet|پاداش|جایزه|پرداخت|واریز|برداشت|ثبت.?نام|مسابقه|روم|نتیجه|مسدود|حذف کاربر|انتشار|deploy|دیپلوی|تغییر رمز|تغییر دسترسی)'
+       (title || ' ' || description) ~* '(stars?|ستاره|کیف.?پول|wallet|پاداش|جایزه|پرداخت|واریز|برداشت|ثبت.?نام|مسابقه|روم|نتیجه|(^|[^[:alnum:]_])ban([^[:alnum:]_]|$)|مسدود|حذف کاربر|انتشار|deploy|دیپلوی|تغییر رمز|تغییر دسترسی|account.?change|تغییر حساب)'
      )
    order by case priority when 'urgent' then 1 when 'high' then 2 else 3 end, created_at
    for update skip locked
