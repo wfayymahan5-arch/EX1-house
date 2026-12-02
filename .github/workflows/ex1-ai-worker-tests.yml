@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - "supabase/functions/ex1-ai-worker/**"
+      - "supabase/migrations/20261202213000_ex1_ai_worker_safe_v1.sql"
       - ".github/workflows/ex1-ai-worker-tests.yml"
 
 permissions:
