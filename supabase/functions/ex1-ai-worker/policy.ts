@@ -21,6 +21,7 @@ export function constantTimeEqual(left: string, right: string): boolean {
   return difference === 0;
 }
 
+// Best-effort privacy filter; do not treat it as a guarantee that arbitrary task text is safe to share.
 const REDACTION_PATTERNS: Array<[RegExp, string]> = [
   [/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email redacted]"],
   [/(?<!\d)(?:\+?98|0098|0)?9\d{9}(?!\d)/g, "[phone redacted]"],
