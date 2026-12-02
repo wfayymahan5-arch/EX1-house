@@ -60,8 +60,8 @@ begin
        (title || ' ' || description) ~* '(stars?|ستاره|کیف.?پول|wallet|پاداش|جایزه|پرداخت|واریز|برداشت|ثبت.?نام|مسابقه|روم|نتیجه|(^|[^[:alnum:]_])ban([^[:alnum:]_]|$)|مسدود|حذف کاربر|انتشار|deploy|دیپلوی|تغییر رمز|تغییر دسترسی|account.?change|تغییر حساب)'
      )
    order by case priority when 'urgent' then 1 when 'high' then 2 else 3 end, created_at
-   for update skip locked
-   limit 1;
+   limit 1
+   for update skip locked;
 
   if not found then return null; end if;
 
