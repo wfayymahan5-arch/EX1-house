@@ -14,6 +14,7 @@ on:
       - "supabase/functions/ex1-ai-worker/**"
       - "supabase/migrations/20261202213000_ex1_ai_worker_safe_v1.sql"
       - ".github/workflows/ex1-ai-worker-tests.yml"
+      - ".github/workflows/ex1-ai-worker-scheduler.yml"
 
 permissions:
   contents: read
