@@ -34,7 +34,7 @@ as $$
 declare
   v_task private.ai_tasks%rowtype;
 begin
-  if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role'
+  if coalesce(current_setting('role', true), '') <> 'service_role'
      or p_worker_id is null or length(p_worker_id) < 3 or length(p_worker_id) > 80 then
     raise exception 'service_role_only' using errcode = '42501';
   end if;
@@ -103,7 +103,7 @@ as $$
 declare
   v_task private.ai_tasks%rowtype;
 begin
-  if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role'
+  if coalesce(current_setting('role', true), '') <> 'service_role'
      or p_worker_id is null
      or p_status is null
      or p_status not in ('completed','failed','awaiting_approval')
