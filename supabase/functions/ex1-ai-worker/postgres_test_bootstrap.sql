@@ -45,3 +45,7 @@ create table private.ai_task_events (
   details jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
+
+-- Test-only grants so the service role can inspect fixture rows like Supabase's service role.
+grant usage on schema private to service_role;
+grant select, insert, update on private.ai_agents, private.ai_tasks, private.ai_task_events to service_role;
