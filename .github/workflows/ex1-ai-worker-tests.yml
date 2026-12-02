@@ -6,6 +6,7 @@ on:
       - feature/ex1-central-worker-safe-v1
     paths:
       - "supabase/functions/ex1-ai-worker/**"
+      - "supabase/migrations/20261202213000_ex1_ai_worker_safe_v1.sql"
       - ".github/workflows/ex1-ai-worker-tests.yml"
   pull_request:
     paths:
@@ -24,4 +25,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Run worker policy tests
-        run: deno test --no-check supabase/functions/ex1-ai-worker/policy_test.ts
+        run: deno test --no-check supabase/functions/ex1-ai-worker/
