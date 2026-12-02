@@ -1,5 +1,5 @@
 const SENSITIVE_PATTERN =
-  /(stars?|ستاره|کیف.?پول|wallet|پاداش|جایزه|پرداخت|واریز|برداشت|کسر موجودی|ثبت.?نام|مسابقه|روم|نتیجه|\bban\b|مسدود|حذف کاربر|انتشار|deploy|دیپلوی|تغییر رمز|تغییر دسترسی|account.?change|تغییر حساب)/i;
+  /(stars?|ستاره|کیف.?پول|wallet|پاداش|جایزه|prize|reward|payment|credit|debit|پرداخت|واریز|برداشت|کسر موجودی|ثبت.?نام|registration|signup|مسابقه|tournament|\broom\b|روم|نتیجه|\bresult\b|\bban\b|moderation|مسدود|حذف کاربر|انتشار|deploy|دیپلوی|تغییر رمز|تغییر دسترسی|account|حساب کاربر)/i;
 
 const SAFE_AGENT_IDS = new Set(["tester", "security", "daily", "analytics"]);
 
