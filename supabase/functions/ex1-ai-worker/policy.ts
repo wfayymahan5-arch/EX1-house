@@ -10,3 +10,13 @@ export function isSensitive(text: string): boolean {
 export function isSafeAgent(agentId: string): boolean {
   return SAFE_AGENT_IDS.has(agentId);
 }
+
+export function constantTimeEqual(left: string, right: string): boolean {
+  const a = new TextEncoder().encode(left);
+  const b = new TextEncoder().encode(right);
+  if (a.length !== b.length) return false;
+
+  let difference = 0;
+  for (let i = 0; i < a.length; i++) difference |= a[i] ^ b[i];
+  return difference === 0;
+}
