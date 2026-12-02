@@ -1011,6 +1011,7 @@ let activeRoomForJoin=null;
 let activeRoomDetail=null;
 let roomStartReleaseTimer=null;
 async function openRoomJoin(room,slot){
+ if(!roomRegistrationOpen(room)){toast("مهلت ثبت‌نام این روم به پایان رسیده یا ثبت‌نام آن بسته است.");return;}
  if(!currentUser){toast("برای ثبت‌نام ابتدا وارد حساب EX1 شو.");openAuth();return;}
  activeRoomForJoin={room,slot};
  const fee=Math.max(0,Number(room.entry_demo_points)||0);
