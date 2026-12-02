@@ -1350,6 +1350,7 @@ function closeOwnerStory(){$("ex1StoryViewer").hidden=true;$("ex1StoryImage").re
 $("ex1OwnerStoriesTrack")?.addEventListener("click",event=>{const button=event.target.closest("[data-owner-story]");if(button)openOwnerStory(Number(button.dataset.ownerStory));});
 $("ex1StoryClose")?.addEventListener("click",closeOwnerStory);
 $("ex1StoryViewer")?.addEventListener("click",event=>{if(event.target===$("ex1StoryViewer"))closeOwnerStory();});
+setInterval(()=>{if(currentUser&&!document.hidden)loadOwnerStories();},60000);
 async function authState(){
  // getSession restores the locally persisted session immediately on app relaunch.
  const {data,error}=await sb.auth.getSession();
