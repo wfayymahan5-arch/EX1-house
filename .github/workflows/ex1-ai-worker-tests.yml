@@ -1,0 +1,27 @@
+name: EX1 AI Worker Policy Tests
+
+on:
+  push:
+    branches:
+      - feature/ex1-central-worker-safe-v1
+    paths:
+      - "supabase/functions/ex1-ai-worker/**"
+      - ".github/workflows/ex1-ai-worker-tests.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/ex1-ai-worker/**"
+      - ".github/workflows/ex1-ai-worker-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  policy-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run worker policy tests
+        run: deno test --no-check supabase/functions/ex1-ai-worker/policy_test.ts
