@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { isSafeAgent, isSensitive } from "./policy.ts";
+import { constantTimeEqual, isSafeAgent, isSensitive } from "./policy.ts";
 
 Deno.test("allows only the four read-only specialist agents", () => {
   for (const id of ["tester", "security", "daily", "analytics"]) {
@@ -36,4 +36,10 @@ Deno.test("allows ordinary read-only diagnostic tasks", () => {
   ]) {
     assertEquals(isSensitive(value), false, value);
   }
+});
+
+Deno.test("worker token comparison accepts only exact matches", () => {
+  assertEquals(constantTimeEqual("correct-worker-token", "correct-worker-token"), true);
+  assertEquals(constantTimeEqual("correct-worker-token", "incorrect-worker-token"), false);
+  assertEquals(constantTimeEqual("short", "longer-token"), false);
 });
