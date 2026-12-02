@@ -27,3 +27,33 @@ jobs:
           deno-version: v2.x
       - name: Run worker policy tests
         run: deno test --allow-read --no-check supabase/functions/ex1-ai-worker/policy_test.ts supabase/functions/ex1-ai-worker/migration_test.ts
+
+  postgres-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ex1_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ex1_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: ex1_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated EX1 schema fixture
+        run: psql -v ON_ERROR_STOP=1 -f supabase/functions/ex1-ai-worker/postgres_test_bootstrap.sql
+      - name: Apply worker migration to ephemeral PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261202213000_ex1_ai_worker_safe_v1.sql
+      - name: Verify claim, finish, retry, stale-lock and privilege behavior
+        run: psql -v ON_ERROR_STOP=1 -f supabase/functions/ex1-ai-worker/postgres_integration_test.sql
