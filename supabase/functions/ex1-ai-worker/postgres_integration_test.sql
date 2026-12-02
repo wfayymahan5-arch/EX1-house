@@ -1,6 +1,6 @@
 -- End-to-end behavior checks against an ephemeral PostgreSQL 17 CI database.
 -- Verify that application roles cannot execute the worker RPCs directly.
-do $
+do $$
 begin
   if has_function_privilege('anon', 'public.ex1_ai_worker_claim_task(text)', 'EXECUTE')
      or has_function_privilege('authenticated', 'public.ex1_ai_worker_claim_task(text)', 'EXECUTE')
@@ -11,13 +11,13 @@ begin
     raise exception 'function_execute_grants_are_not_restricted';
   end if;
 end;
-$;
+$$;
 
 -- Temporarily grant the function to anon only inside this disposable test DB,
 -- proving its in-function role guard also rejects callers outside service_role.
 grant execute on function public.ex1_ai_worker_claim_task(text) to anon;
 set role anon;
-do $
+do $$
 begin
   begin
     perform public.ex1_ai_worker_claim_task('ci-worker');
@@ -26,7 +26,7 @@ begin
     null;
   end;
 end;
-$;
+$$;
 reset role;
 revoke execute on function public.ex1_ai_worker_claim_task(text) from anon;
 
