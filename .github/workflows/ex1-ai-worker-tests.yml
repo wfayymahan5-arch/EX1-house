@@ -26,4 +26,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Run worker policy tests
-        run: deno test --no-check supabase/functions/ex1-ai-worker/
+        run: deno test --no-check supabase/functions/ex1-ai-worker/policy_test.ts supabase/functions/ex1-ai-worker/migration_test.ts
