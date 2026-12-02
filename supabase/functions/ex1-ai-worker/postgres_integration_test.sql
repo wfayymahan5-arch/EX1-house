@@ -159,6 +159,14 @@ begin
 
   select status into v_status from private.ai_tasks where id = v_legacy_id;
   if v_status <> 'running' then raise exception 'legacy_running_task_changed_after_final_recovery'; end if;
+
+  begin
+    insert into private.ai_tasks(title, description, requested_by, assigned_agent_id, attempt_count)
+    values ('Attempt ceiling guard', 'Must reject attempts above three.', '00000000-0000-0000-0000-000000000001', 'tester', 4);
+    raise exception 'attempt_count_above_three_was_accepted';
+  exception when check_violation then
+    null;
+  end;
 end;
 $$;
 
