@@ -19,6 +19,7 @@ Deno.test("worker RPCs are restricted to service_role", () => {
 
 Deno.test("claim uses bounded retries and concurrent-safe row locking", () => {
   assertStringIncludes(migration, "attempt_count < 3");
+  assertStringIncludes(migration, "worker_id is not null");
   assertStringIncludes(migration, "locked_at is null or locked_at < now() - interval '10 minutes'");
   assertStringIncludes(migration, "limit 1");
   assertStringIncludes(migration, "for update skip locked");
@@ -35,4 +36,5 @@ Deno.test("finish requires matching active worker ownership", () => {
   assertStringIncludes(migration, "and status = 'running'");
   assertStringIncludes(migration, "and worker_id = p_worker_id");
   assertStringIncludes(migration, "p_status not in ('completed','failed','awaiting_approval')");
+  assertStringIncludes(migration, "coalesce(length(trim(p_report)), 0) = 0");
 });
