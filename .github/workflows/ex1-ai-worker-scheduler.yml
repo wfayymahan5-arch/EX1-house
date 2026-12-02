@@ -1,0 +1,52 @@
+name: EX1 AI Worker Scheduler
+
+on:
+  schedule:
+    - cron: "3/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ex1-ai-worker-scheduler
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  invoke-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Invoke one safe queued task
+        env:
+          EX1_AI_WORKER_URL: ${{ secrets.EX1_AI_WORKER_URL }}
+          EX1_AI_WORKER_TOKEN: ${{ secrets.EX1_AI_WORKER_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${EX1_AI_WORKER_URL}" || -z "${EX1_AI_WORKER_TOKEN}" ]]; then
+            echo "Missing EX1_AI_WORKER_URL or EX1_AI_WORKER_TOKEN repository secret."
+            exit 1
+          fi
+
+          case "${EX1_AI_WORKER_URL}" in
+            https://*.supabase.co/functions/v1/ex1-ai-worker) ;;
+            *)
+              echo "EX1_AI_WORKER_URL does not match the expected Supabase Edge Function URL."
+              exit 1
+              ;;
+          esac
+
+          response="$(curl --fail-with-body --silent --show-error --max-time 60 \
+            --request POST \
+            --header "x-ex1-worker-token: ${EX1_AI_WORKER_TOKEN}" \
+            --header "Content-Type: application/json" \
+            --data '{}' \
+            "${EX1_AI_WORKER_URL}")"
+
+          printf '%s\n' "${response}"
+          if ! jq -e '.ok == true' <<<"${response}" >/dev/null; then
+            echo "Worker returned a non-success response."
+            exit 1
+          fi
