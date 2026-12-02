@@ -7,7 +7,7 @@ alter table private.ai_tasks
   add column if not exists locked_at timestamptz,
   add column if not exists worker_id text;
 
-do $
+do $$
 begin
   if not exists (
     select 1 from pg_constraint
@@ -19,7 +19,7 @@ begin
       check (attempt_count between 0 and 5);
   end if;
 end;
-$;
+$$;
 
 create index if not exists ai_tasks_worker_claim_idx
   on private.ai_tasks (status, priority, created_at)
