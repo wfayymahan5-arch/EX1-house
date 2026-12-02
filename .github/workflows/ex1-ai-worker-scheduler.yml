@@ -2,6 +2,7 @@ name: EX1 AI Worker Scheduler
 
 on:
   schedule:
+    # GitHub's minimum schedule interval is five minutes; offset away from minute zero.
     - cron: "3/5 * * * *"
   workflow_dispatch:
 
