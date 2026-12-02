@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
   const title = String(task.title ?? "");
   const description = String(task.description ?? "");
 
-  if (!taskId || !SAFE_AGENTS.has(agentId) || isSensitive(title + " " + description)) {
+  if (!taskId || !isSafeAgent(agentId) || isSensitive(title + " " + description)) {
     const { error } = await db.rpc("ex1_ai_worker_finish_task", {
       p_task_id: taskId,
       p_worker_id: workerId,
