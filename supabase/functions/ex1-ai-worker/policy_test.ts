@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { constantTimeEqual, isSafeAgent, isSensitive } from "./policy.ts";
+import { constantTimeEqual, isSafeAgent, isSensitive, redactSensitiveText } from "./policy.ts";
 
 Deno.test("allows only the four read-only specialist agents", () => {
   for (const id of ["tester", "security", "daily", "analytics"]) {
@@ -42,4 +42,23 @@ Deno.test("worker token comparison accepts only exact matches", () => {
   assertEquals(constantTimeEqual("correct-worker-token", "correct-worker-token"), true);
   assertEquals(constantTimeEqual("correct-worker-token", "incorrect-worker-token"), false);
   assertEquals(constantTimeEqual("short", "longer-token"), false);
+});
+
+Deno.test("redacts common personal identifiers and credential formats", () => {
+  const input = [
+    "contact: player@example.com",
+    "phone: 09123456789",
+    "user: 123e4567-e89b-12d3-a456-426614174000",
+    "Authorization: Bearer abc.def-123",
+    "jwt: eyJhbGciOi.test.signature",
+    "api_key=AIzaSyExampleSecretKey123456789",
+    "password=hunter2",
+  ].join(" | ");
+  const redacted = redactSensitiveText(input);
+  for (const raw of ["player@example.com", "09123456789", "123e4567-e89b-12d3-a456-426614174000", "abc.def-123", "eyJhbGciOi.test.signature", "AIzaSyExampleSecretKey123456789", "hunter2"]) {
+    assertEquals(redacted.includes(raw), false, raw);
+  }
+  for (const marker of ["[email redacted]", "[phone redacted]", "[id redacted]", "[token redacted]", "[JWT redacted]", "[secret redacted]", "[credential redacted]"]) {
+    assertEquals(redacted.includes(marker), true, marker);
+  }
 });
