@@ -4,12 +4,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-const SAFE_AGENTS = new Set(["tester", "security", "daily", "analytics"]);
-const MAX_TASK_CHARS = 4200;
+import { isSensitive, isSafeAgent } from "./policy.ts";
 
-function isSensitive(text: string): boolean {
-  return /(stars?|ستاره|کیف.?پول|wallet|پاداش|جایزه|پرداخت|واریز|برداشت|کسر موجودی|ثبت.?نام|مسابقه|روم|نتیجه|بن\b|مسدود|حذف کاربر|انتشار|deploy|دیپلوی|تغییر رمز|تغییر دسترسی)/i.test(text);
-}
+const MAX_TASK_CHARS = 4200;
 
 async function generateReport(title: string, description: string): Promise<{ report: string; model: string }> {
   const key = Deno.env.get("GEMINI_API_KEY") ?? "";
