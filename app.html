@@ -1340,7 +1340,7 @@ async function loadOwnerStories(){
  try{
   const {data,error}=await sb.from("social_stories").select("id,media_path,caption,created_at,expires_at").eq("status","published").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:true}).limit(30);
   if(error)throw error;
-  const rows=data||[];const items=await Promise.all(rows.map(async row=>{const {data:signed,error:signError}=await sb.storage.from("social-media").createSignedUrl(row.media_path,3600);return signError?null:{...row,url:signed?.signedUrl,isVideo:/\\.(mp4|webm)$/i.test(row.media_path||"")};}));
+  const rows=data||[];const items=await Promise.all(rows.map(async row=>{const {data:signed,error:signError}=await sb.storage.from("social-media").createSignedUrl(row.media_path,3600);return signError?null:{...row,url:signed?.signedUrl,isVideo:/\.(mp4|webm)$/i.test(row.media_path||"")};}));
   ex1OwnerStoriesCache=items.filter(Boolean);host.hidden=!ex1OwnerStoriesCache.length;
   track.innerHTML=ex1OwnerStoriesCache.map((story,index)=>'<button type="button" class="ex1-owner-story" data-owner-story="'+index+'"><span class="ex1-owner-story-ring">'+(story.isVideo?'<span class="ex1-owner-story-video">▶</span>':'<img src="'+esc(story.url)+'" alt="" loading="lazy">')+'</span><small>EX1 LEGEND</small></button>').join("");
  }catch(error){console.warn("EX1 owner stories:",error?.message||error);host.hidden=true;}
