@@ -11,6 +11,7 @@ declare
   v_legacy_id uuid;
   v_max_retry_id uuid;
   v_status text;
+  v_report text;
   v_attempt integer;
   v_ok boolean;
   i integer;
@@ -64,9 +65,9 @@ begin
   v_ok := public.ex1_ai_worker_finish_task(v_safe_id, 'ci-worker', 'completed', 'گزارش آزمایشی تکمیل شد.', null, 'ci-test-model');
   if not v_ok then raise exception 'right_worker_could_not_finish_task'; end if;
 
-  select status, progress, final_report into v_status, v_attempt, v_task_id
+  select status, progress, final_report into v_status, v_attempt, v_report
     from private.ai_tasks where id = v_safe_id;
-  if v_status <> 'completed' or v_attempt <> 100 then
+  if v_status <> 'completed' or v_attempt <> 100 or v_report <> 'گزارش آزمایشی تکمیل شد.' then
     raise exception 'completed_task_state_is_invalid';
   end if;
   if not exists (
