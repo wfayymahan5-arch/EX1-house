@@ -49,7 +49,7 @@ begin
            else 'قفل اجرای قبلی منقضی شد؛ وظیفه به صف بازگشت.' end,
          updated_at = now()
    where status = 'running'
-     and locked_at < now() - interval '10 minutes';
+     and (locked_at is null or locked_at < now() - interval '10 minutes');
 
   select * into v_task
     from private.ai_tasks
