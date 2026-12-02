@@ -25,7 +25,7 @@ The default Gemini model is `gemini-3.1-flash-lite`. Google's current pricing pa
 
 ## Scheduler
 
-The companion workflow `.github/workflows/ex1-ai-worker-scheduler.yml` invokes one task every five minutes (offset from the hour) and also supports manual dispatch. GitHub scheduled workflows run only from the default branch and can be delayed during high load; this branch will not start the schedule until it is merged to the default branch.
+The companion workflow `.github/workflows/ex1-ai-worker-scheduler.yml` runs every five minutes (offset from the hour), invokes at most three one-task requests per run, and also supports manual dispatch. This gives a theoretical ceiling of 36 task claims per hour before schedule delays or Gemini rate limits. GitHub scheduled workflows run only from the default branch and can be delayed during high load; this branch will not start the schedule until it is merged to the default branch.
 
 This repository is public, so standard GitHub-hosted runners are free. The scheduler does not require a paid Supabase branch, `pg_net`, or Vault secrets.
 
