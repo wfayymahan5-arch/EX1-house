@@ -1253,6 +1253,7 @@ function ex1PlayTabEntry(el){
 }
 function switchPage(page){
  if(page!=="rooms"){if(window.ex1RoomAccessTimer){clearInterval(window.ex1RoomAccessTimer);window.ex1RoomAccessTimer=null;}if(roomStartReleaseTimer){clearTimeout(roomStartReleaseTimer);roomStartReleaseTimer=null;}$("roomRegisterBar")?.remove();}
+ else if(activeRoomDetail&&!$("roomDetail").hidden){const bar=$("roomRegisterBar");if(bar)document.body.appendChild(bar);if(currentUser)refreshRoomAccess(activeRoomDetail.id).catch(()=>{});}
  document.querySelectorAll(".page").forEach(x=>{
   const active=x.id==="page-"+page;
   x.classList.toggle("active",active);
