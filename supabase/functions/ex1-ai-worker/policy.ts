@@ -22,13 +22,13 @@ export function constantTimeEqual(left: string, right: string): boolean {
 }
 
 const REDACTION_PATTERNS: Array<[RegExp, string]> = [
-  [/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[email redacted]"],
-  [/(?<!\\d)(?:\\+?98|0098|0)?9\\d{9}(?!\\d)/g, "[phone redacted]"],
-  [/\\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\\b/gi, "[id redacted]"],
-  [/\\bBearer\\s+[A-Za-z0-9._~+\\/-]+=*/gi, "Bearer [token redacted]"],
-  [/\\b(?:AIza[0-9A-Za-z_-]{20,}|gh[pousr]_[A-Za-z0-9_]{20,}|sb_secret_[A-Za-z0-9_-]{16,}|sk-[A-Za-z0-9_-]{20,})\\b/g, "[secret redacted]"],
-  [/\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b/g, "[JWT redacted]"],
-  [/\\b(?:api[_-]?key|password|passwd|secret|access[_-]?token|refresh[_-]?token)\\s*[:=]\\s*[^\\s,;]+/gi, "[credential redacted]"],
+  [/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email redacted]"],
+  [/(?<!\d)(?:\+?98|0098|0)?9\d{9}(?!\d)/g, "[phone redacted]"],
+  [/\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/gi, "[id redacted]"],
+  [/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/gi, "Bearer [token redacted]"],
+  [/\b(?:AIza[0-9A-Za-z_-]{20,}|gh[pousr]_[A-Za-z0-9_]{20,}|sb_secret_[A-Za-z0-9_-]{16,}|sk-[A-Za-z0-9_-]{20,})\b/g, "[secret redacted]"],
+  [/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[JWT redacted]"],
+  [/\b(?:api[_-]?key|password|passwd|secret|access[_-]?token|refresh[_-]?token)\s*[:=]\s*[^\s,;]+/gi, "[credential redacted]"],
 ];
 
 export function redactSensitiveText(text: string): string {
