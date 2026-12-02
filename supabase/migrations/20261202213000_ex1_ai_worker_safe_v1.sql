@@ -61,6 +61,7 @@ begin
          attempt_count = attempt_count + 1,
          worker_id = p_worker_id,
          locked_at = now(),
+         error_message = null,
          started_at = coalesce(started_at, now()),
          updated_at = now()
    where id = v_task.id
@@ -98,7 +99,7 @@ begin
   end if;
 
   update private.ai_tasks
-     set status = p_status,
+     set status = case when p_status = 'failed' and attempt_count < 3 then 'queued' else p_status end,
          progress = case when p_status = 'completed' then 100 else progress end,
          final_report = case when p_status = 'completed' or p_status = 'awaiting_approval' then left(p_report,12000) else final_report end,
          error_message = case when p_status = 'failed' then left(p_error,500) else null end,
