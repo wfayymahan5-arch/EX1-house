@@ -48,6 +48,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 .ai-shell{display:grid;gap:14px}.ai-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ai-metric{padding:14px;border:1px solid #554078;border-radius:13px;background:linear-gradient(145deg,#211832,#10101b)}.ai-metric small{display:block;color:var(--muted)}.ai-metric strong{display:block;font-size:24px;margin-top:5px}.ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ai-panel{min-width:0;padding:15px;border:1px solid #49366e;border-radius:14px;background:#100f1b}.ai-panel h3{margin:0 0 12px;font-size:16px}.ai-agent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.ai-agent{padding:11px;border:1px solid #39304f;border-radius:11px;background:#171426}.ai-agent strong{display:block;font-size:13px}.ai-agent small{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.7}.ai-state{display:inline-block;margin-top:8px;padding:3px 8px;border-radius:20px;background:#2c263d;color:#d7c6ff;font-size:10px}.ai-task{padding:12px;margin:9px 0;border:1px solid var(--line);border-radius:11px;background:#151321}.ai-task-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.ai-task p{margin:8px 0;color:var(--muted);font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.ai-progress{height:7px;border-radius:10px;background:#29243a;overflow:hidden}.ai-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#22d3ee)}.ai-form{display:grid;gap:9px}.ai-form textarea,.ai-form select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#090910;color:var(--text);font:inherit}.ai-form textarea{min-height:100px;resize:vertical}.ai-form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.ai-history-item{padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.8}.ai-empty{padding:18px;text-align:center;border:1px dashed #38384c;border-radius:11px;color:var(--muted);font-size:12px}.ai-prototype{border:1px solid #8a642c;background:#332713;color:#ffe0a3;padding:11px 13px;border-radius:11px;font-size:12px;line-height:1.9}.ai-model-test-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 14px}.ai-model-test-row span{font-size:11px;color:var(--muted);line-height:1.8}.ai-model-test-row button{min-height:36px}.ai-progress-note{font-size:11px;color:var(--muted);margin-top:7px}@media(max-width:760px){.ai-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-grid{grid-template-columns:1fr}.ai-agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.ai-form-row{grid-template-columns:1fr}.ai-agent-grid{grid-template-columns:1fr}}
 
 </style>
+<style id="ex1-owner-stories-admin-style">.owner-story-row{display:flex;align-items:center;gap:12px;padding:12px;margin:9px 0;border:1px solid var(--line);border-radius:13px;background:#ffffff06}.owner-story-preview{width:58px;height:76px;flex:0 0 58px;border-radius:9px;overflow:hidden;background:#171326}.owner-story-preview img{width:100%;height:100%;object-fit:cover}.owner-story-info{min-width:0;flex:1;display:grid;gap:5px}.owner-story-info strong{font-size:12px;overflow-wrap:anywhere}.owner-story-info small{font-size:10px;color:var(--muted);line-height:1.6}</style>
 <style id="ex1-admin-gaming-motion-v1">
 :root{--bg:#0B0B12;--panel:#171725;--purple:#8B5CF6;--cyan:#8B5CF6}
 body{position:relative;isolation:isolate;background:radial-gradient(ellipse at 80% 0%,#5226a044 0,transparent 42%),radial-gradient(ellipse at 10% 85%,#32144d33 0,transparent 38%),#0B0B12!important}
@@ -468,6 +469,7 @@ td{color:#e8e5f5}tr:hover td{background:rgba(139,92,246,.055)}
  <div id="supportConversation" class="panel"><div class="empty">برای مشاهده جزئیات، یک درخواست را انتخاب کن.</div></div>
 </div></section>
 <section class="section tab hidden" id="social"><div class="row"><h2>مدیریت اجتماعی و گزارش‌ها</h2><button class="btn" id="refreshSocialReports" type="button">به‌روزرسانی</button></div><p class="muted">گزارش‌های محتوای اجتماعی فقط برای مدیر دارای مجوز social.moderate نمایش داده می‌شوند. تصمیم‌ها ثبت و قابل پیگیری هستند.</p><div id="socialReportsTable" class="empty">در حال دریافت گزارش‌ها...</div></section>
+<section class="section tab hidden" id="stories"><div class="row"><h2>استوری رسمی EX1</h2><button class="btn" id="refreshOwnerStories" type="button">به‌روزرسانی</button></div><div class="notice">این بخش فقط برای مالک اصلی قابل مشاهده است. استوری‌ها برای تمام حساب‌ها نمایش داده می‌شوند و ۲۴ ساعت پس از انتشار منقضی می‌شوند. مدیران و کاربران عادی امکان انتشار یا مدیریت استوری ندارند.</div><form id="ownerStoryForm" class="manager-form"><div class="formgrid"><label class="wide">تصویر استوری (JPEG / PNG / WebP، حداکثر ۵ مگابایت)<input id="ownerStoryFile" type="file" accept="image/jpeg,image/png,image/webp" required></label><label class="wide">متن استوری (اختیاری)<textarea id="ownerStoryCaption" maxlength="500" rows="3" placeholder="متن کوتاه استوری..."></textarea></label></div><div class="actions"><button class="btn primary" id="publishOwnerStory" type="submit">انتشار استوری برای همه</button></div><p id="ownerStoryStatus" class="muted" aria-live="polite"></p></form><h3 style="margin-top:22px">استوری‌های منتشرشده</h3><div id="ownerStoriesList" class="empty">در حال دریافت استوری‌ها...</div></section>
 <section class="section tab hidden" id="moderation"><div class="row"><h2>پرونده‌های بررسی هوشمند</h2><button class="btn" id="refreshModerationCases" type="button">به‌روزرسانی</button></div><p class="muted">این پرونده‌ها فقط برای مالک اصلی قابل مشاهده و تعیین تکلیف هستند. عکس‌های حساس تا بررسی مالک پنهان می‌مانند؛ سایر موارد مشکوک فوراً نمایش داده می‌شوند و برای بررسی گزارش می‌شوند.</p><div id="moderationCasesTable" class="empty">در حال دریافت پرونده‌ها...</div></section>
 <section class="section tab hidden" id="wallet"><h2>دفترکل استار هدیه</h2><div class="notice">این موجودی فقط امتیاز <span translate="no">EX1</span> است؛ قابل خرید، انتقال، برداشت یا تبدیل به پول نیست. تغییر موجودی فقط با مجوز مخصوص، ثبت دلیل و سابقهٔ غیرقابل‌حذف انجام می‌شود.</div><div id="walletTable" class="empty">در حال دریافت دفترکل...</div><div id="walletAdjustPanel" class="panel hidden" style="margin-top:16px"><h3 id="walletAdjustTitle">اصلاح امتیاز کاربر</h3><form id="walletAdjustForm" class="manager-form"><input id="wallet_user_id" type="hidden"><div class="formgrid"><label>نوع عملیات<select id="wallet_entry_type"><option value="credit">افزایش امتیاز</option><option value="debit">کاهش امتیاز</option></select></label><label>مقدار امتیاز<input id="wallet_amount" type="number" min="1" max="1000000" required></label><label class="wide">دلیل ثبت<input id="wallet_reason" maxlength="300" minlength="2" required placeholder="دلیل این تغییر را بنویس"></label></div><div class="actions"><button class="btn primary" type="submit" id="walletAdjustSubmit">ثبت تغییر امتیاز</button><button class="btn" type="button" id="walletAdjustCancel">انصراف</button></div></form></div><div id="walletHistory" class="empty" style="margin-top:16px"></div></section>
 <section class="section tab hidden" id="settings"><h2>تنظیمات ظاهری سایت</h2><p class="muted">رنگ‌ها فقط با مجوز settings.manage ذخیره می‌شوند.</p><form id="themeForm"><div class="colorgrid">
@@ -528,12 +530,12 @@ document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.pre
 document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const labels={ai:"مرکز هوش مصنوعی",overview:"نمای کلی",tournaments:"مسابقات",rooms:"روم‌ها",results:"نتایج",registrations:"ثبت‌نام‌ها",teams:"تیم‌ها",users:"کاربران",social:"مدیریت اجتماعی",moderation:"بررسی هوشمند محتوا",support:"صندوق پشتیبانی",wallet:"کیف امتیاز",settings:"تنظیمات"};
+const labels={ai:"مرکز هوش مصنوعی",stories:"استوری رسمی",overview:"نمای کلی",tournaments:"مسابقات",rooms:"روم‌ها",results:"نتایج",registrations:"ثبت‌نام‌ها",teams:"تیم‌ها",users:"کاربران",social:"مدیریت اجتماعی",moderation:"بررسی هوشمند محتوا",support:"صندوق پشتیبانی",wallet:"کیف امتیاز",settings:"تنظیمات"};
 let permissions={},isOwner=false;
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3200);}
 function table(headers,rows){if(!rows.length)return '<div class="empty">هنوز داده‌ای ثبت نشده است.</div>';return '<div class="tablewrap"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';}
 function row(cells){return '<tr>'+cells.map(x=>'<td>'+x+'</td>').join("")+'</tr>';}
-function showTab(id){if(id==="ai"){renderAiCenter();if(aiRefreshTimer)clearInterval(aiRefreshTimer);aiRefreshTimer=setInterval(()=>{if(!aiBackendBusy&&$("ai")&&!$("ai").classList.contains("hidden"))renderAiCenter();},5000);}else if(aiRefreshTimer){clearInterval(aiRefreshTimer);aiRefreshTimer=null;}document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("hidden",s.id!==id));document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="support")loadSupportQueue();if(id==="results"){loadResultsOverview();if(permissions["results.manage"])loadResultRooms().then(loadResultReviewQueue);}}
+function showTab(id){if(id==="stories"&&isOwner)loadOwnerStoriesAdmin();if(id==="ai"){renderAiCenter();if(aiRefreshTimer)clearInterval(aiRefreshTimer);aiRefreshTimer=setInterval(()=>{if(!aiBackendBusy&&$("ai")&&!$("ai").classList.contains("hidden"))renderAiCenter();},5000);}else if(aiRefreshTimer){clearInterval(aiRefreshTimer);aiRefreshTimer=null;}document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("hidden",s.id!==id));document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="support")loadSupportQueue();if(id==="results"){loadResultsOverview();if(permissions["results.manage"])loadResultRooms().then(loadResultReviewQueue);}}
 function addNav(id){const b=document.createElement("button");b.type="button";b.dataset.tab=id;b.textContent=labels[id];b.onclick=()=>showTab(id);$("nav").appendChild(b);}
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error)throw error;return data||[];}
 let roomTournamentCache=[];
@@ -1212,7 +1214,7 @@ async function applyAccessInternal(user){
  list.forEach(p=>permissions[p.permission_code]=p.is_allowed===true);
  // The owner has full access after the server-side owner check above.
  if(isOwner){permissions["results.view"]=true;permissions["results.manage"]=true;}
- const allowedTabs=["overview"];if(isOwner)allowedTabs.push("ai");if(permissions["support.manage"])allowedTabs.push("support");
+ const allowedTabs=["overview"];if(isOwner)allowedTabs.push("ai","stories");if(permissions["support.manage"])allowedTabs.push("support");
  if(permissions["tournaments.view"]||permissions["tournaments.create"])allowedTabs.push("tournaments");
  if(permissions["rooms.view"]||permissions["rooms.manage"])allowedTabs.push("rooms");
  if(permissions["results.view"]||permissions["results.manage"])allowedTabs.push("results");
@@ -1230,6 +1232,41 @@ async function applyAccessInternal(user){
  if(permissions["settings.manage"]||permissions["settings.view"]){await loadTheme();$("saveTheme").hidden=!permissions["settings.manage"];}
  await loadTableData();
 }
+let ownerStoryRows=[];
+async function loadOwnerStoriesAdmin(){
+ if(!isOwner)return;
+ const host=$("ownerStoriesList");if(!host)return;host.innerHTML='<div class="empty">در حال دریافت استوری‌ها...</div>';
+ const {data,error}=await sb.from("social_stories").select("id,media_path,caption,status,created_at,expires_at").order("created_at",{ascending:false}).limit(50);
+ if(error){host.innerHTML='<div class="empty">دریافت استوری‌ها انجام نشد.</div>';throw error;}
+ ownerStoryRows=data||[];
+ const rows=await Promise.all(ownerStoryRows.map(async story=>{let url="";try{const {data}=await sb.storage.from("social-media").createSignedUrl(story.media_path,900);url=data?.signedUrl||"";}catch(_){}return '<div class="owner-story-row"><div class="owner-story-preview">'+(url?'<img src="'+esc(url)+'" alt="پیش‌نمایش استوری">':"—")+'</div><div class="owner-story-info"><strong>'+esc(story.caption||"استوری بدون متن")+'</strong><small>'+esc(story.status)+" · "+(story.expires_at&&new Date(story.expires_at)>new Date()?"فعال تا ":"منقضی‌شده · ")+esc(new Date(story.created_at).toLocaleString("fa-IR"))+'</small></div><button class="action-btn danger" type="button" data-delete-owner-story="'+esc(story.id)+'">حذف</button></div>';}));
+ host.innerHTML=rows.length?rows.join(""):'<div class="empty">هنوز استوری منتشر نکرده‌ای.</div>';
+}
+$("refreshOwnerStories")?.addEventListener("click",()=>loadOwnerStoriesAdmin().catch(()=>toast("به‌روزرسانی استوری‌ها انجام نشد.")));
+$("ownerStoryForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();if(!isOwner)return toast("فقط مالک اصلی می‌تواند استوری منتشر کند.");
+ const file=$("ownerStoryFile").files?.[0],caption=$("ownerStoryCaption").value.trim();
+ if(!file)return toast("تصویر استوری را انتخاب کن.");
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5242880)return toast("فقط تصویر JPEG، PNG یا WebP تا ۵ مگابایت مجاز است.");
+ const button=$("publishOwnerStory");button.disabled=true;$("ownerStoryStatus").textContent="در حال بارگذاری و انتشار...";
+ let uploadedPath=null;
+ try{
+  const {data:{user},error:userError}=await sb.auth.getUser();if(userError||!user)throw userError||new Error("نشست مالک پیدا نشد.");
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path=user.id+"/stories/"+crypto.randomUUID()+"."+ext;
+  const {data:upload,error:uploadError}=await sb.storage.from("social-media").upload(path,file,{upsert:false,contentType:file.type,cacheControl:"3600"});if(uploadError)throw uploadError;uploadedPath=upload.path;
+  const now=new Date(),expires=new Date(now.getTime()+24*60*60*1000);
+  const {error:insertError}=await sb.from("social_stories").insert({user_id:user.id,media_path:uploadedPath,caption:caption||null,status:"published",expires_at:expires.toISOString()});if(insertError)throw insertError;
+  $("ownerStoryForm").reset();$("ownerStoryStatus").textContent="استوری منتشر شد و تا ۲۴ ساعت برای همه حساب‌ها قابل مشاهده است.";toast("استوری EX1 منتشر شد.");await loadOwnerStoriesAdmin();
+ }catch(error){if(uploadedPath){try{await sb.storage.from("social-media").remove([uploadedPath]);}catch(_){}}console.error("EX1 owner story publish:",error);$("ownerStoryStatus").textContent=error?.message||"انتشار استوری انجام نشد.";toast("انتشار استوری ناموفق بود.");}
+ finally{button.disabled=false;}
+});
+$("ownerStoriesList")?.addEventListener("click",async event=>{
+ const button=event.target.closest("[data-delete-owner-story]");if(!button||!isOwner)return;
+ if(!window.confirm("این استوری برای همه کاربران حذف شود؟"))return;
+ button.disabled=true;const story=ownerStoryRows.find(x=>x.id===button.dataset.deleteOwnerStory);if(!story)return;
+ try{const {error}=await sb.from("social_stories").delete().eq("id",story.id);if(error)throw error;const {error:storageError}=await sb.storage.from("social-media").remove([story.media_path]);if(storageError)console.warn("EX1 story file cleanup:",storageError);toast("استوری حذف شد.");await loadOwnerStoriesAdmin();}
+ catch(error){console.error("EX1 owner story delete:",error);toast(error?.message||"حذف استوری انجام نشد.");button.disabled=false;}
+});
 let notificationUsers=[],selectedNotificationUserIds=new Set();
 const notificationNumber=n=>Number(n||0).toLocaleString("fa-IR");
 function getVisibleNotificationUsers(){
