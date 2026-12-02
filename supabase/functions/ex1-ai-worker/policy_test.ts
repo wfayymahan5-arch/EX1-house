@@ -10,7 +10,7 @@ Deno.test("allows only the four read-only specialist agents", () => {
   }
 });
 
-Deno.test("blocks financial and tournament tasks", () => {
+Deno.test("blocks financial, tournament, account, and moderation tasks", () => {
   for (const value of [
     "تحلیل Stars کاربران",
     "بررسی کیف پول",
@@ -19,6 +19,9 @@ Deno.test("blocks financial and tournament tasks", () => {
     "نتیجه مسابقه",
     "wallet audit",
     "deploy release",
+    "ban user",
+    "account change request",
+    "تغییر حساب کاربر",
   ]) {
     assertEquals(isSensitive(value), true, value);
   }
