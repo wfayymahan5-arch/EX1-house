@@ -21,6 +21,9 @@ Deno.test("blocks financial, tournament, account, and moderation tasks", () => {
     "deploy release",
     "ban user",
     "account change request",
+    "tournament room results",
+    "registration reward payment",
+    "user moderation request",
     "تغییر حساب کاربر",
   ]) {
     assertEquals(isSensitive(value), true, value);
