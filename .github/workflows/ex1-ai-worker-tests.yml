@@ -24,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate scheduler workflow YAML
+        run: ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/ex1-ai-worker-scheduler.yml"); puts "Scheduler YAML parsed."'
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
