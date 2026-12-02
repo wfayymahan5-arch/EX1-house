@@ -1,10 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
+import { isSensitive, isSafeAgent } from "./policy.ts";
 
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-
-import { isSensitive, isSafeAgent } from "./policy.ts";
 
 const MAX_TASK_CHARS = 4200;
 
