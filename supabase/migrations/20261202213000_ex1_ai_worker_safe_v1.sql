@@ -16,7 +16,7 @@ begin
   ) then
     alter table private.ai_tasks
       add constraint ai_tasks_attempt_count_check
-      check (attempt_count between 0 and 5);
+      check (attempt_count between 0 and 3);
   end if;
 end;
 $$;
