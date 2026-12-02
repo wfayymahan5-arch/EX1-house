@@ -16,7 +16,7 @@ permissions:
 jobs:
   invoke-worker:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 4
     steps:
       - name: Invoke one safe queued task
         env:
@@ -39,15 +39,23 @@ jobs:
               ;;
           esac
 
-          response="$(curl --fail-with-body --silent --show-error --max-time 60 \
-            --request POST \
-            --header "x-ex1-worker-token: ${EX1_AI_WORKER_TOKEN}" \
-            --header "Content-Type: application/json" \
-            --data '{}' \
-            "${EX1_AI_WORKER_URL}")"
+          # Process at most three tasks per run; each endpoint call claims only one task.
+          for slot in 1 2 3; do
+            response="$(curl --fail-with-body --silent --show-error --max-time 60 \
+              --request POST \
+              --header "x-ex1-worker-token: ${EX1_AI_WORKER_TOKEN}" \
+              --header "Content-Type: application/json" \
+              --data '{}' \
+              "${EX1_AI_WORKER_URL}")"
 
-          printf '%s\n' "${response}"
-          if ! jq -e '.ok == true' <<<"${response}" >/dev/null; then
-            echo "Worker returned a non-success response."
-            exit 1
-          fi
+            printf '%s\n' "${response}"
+            if ! jq -e '.ok == true' <<<"${response}" >/dev/null; then
+              echo "Worker returned a non-success response."
+              exit 1
+            fi
+
+            if jq -e '.claimed == false' <<<"${response}" >/dev/null; then
+              echo "No more safe tasks are queued."
+              break
+            fi
+          done
