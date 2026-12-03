@@ -2056,10 +2056,10 @@ async function loadEx1MyRooms(){
  const track=$("ex1MyRoomsTrack");if(!track)return;
  if(!currentUser){ex1MyRoomsCache=[];renderEx1MyRooms();return;}
  track.innerHTML='<div class="ex1-my-rooms-empty">در حال دریافت روم‌های تو...</div>';
- const {data,error}=await sb.from("tournament_room_registrations").select("id,room_id,slot_number,status,registered_at,tournament_rooms(id,title,game_mode,starts_at,ends_at,status)").eq("user_id",currentUser.id).order("registered_at",{ascending:false}).limit(40);
+ const {data,error}=await sb.rpc("get_my_registered_room_cards");
  if(error){track.innerHTML='<div class="ex1-my-rooms-empty">روم‌های ثبت‌نام‌شده دریافت نشدند. کمی بعد دوباره تلاش کن.</div>';console.warn("EX1 my rooms:",error.message);return;}
  const seen=new Set();
- ex1MyRoomsCache=(data||[]).filter(item=>{
+ ex1MyRoomsCache=(data||[]).map(item=>({...item,tournament_rooms:{id:item.room_id,title:item.title,game_mode:item.game_mode,starts_at:item.starts_at,ends_at:item.ends_at,status:item.room_status},status:item.registration_status})).filter(item=>{
   const room=item.tournament_rooms;if(!room||!item.room_id||["cancelled","canceled","rejected","refunded"].includes(String(item.status||"").toLowerCase())||seen.has(String(item.room_id)))return false;
   seen.add(String(item.room_id));return !ex1MyRoomRemaining(room).expired;
  });
