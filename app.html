@@ -629,7 +629,7 @@ body{color:var(--ex1-text)}
 </section>
 <section class="page" id="page-rooms">
  <section class="ex1-my-rooms" id="ex1MyRoomsSection"><div class="ex1-my-rooms-head"><div><strong>روم‌های شما</strong><small>مسابقه‌هایی که در آن‌ها ثبت‌نام کرده‌ای</small></div><span>◷</span></div><div class="ex1-my-rooms-track" id="ex1MyRoomsTrack"><div class="ex1-my-rooms-empty">در حال دریافت روم‌های ثبت‌نام‌شده...</div></div></section>
- <div class="tournament-filter" id="roomCategoryFilter"><button class="active" type="button" data-room-category="all">برای شما</button><button type="button" data-room-category="fight">فایت</button><button type="button" data-room-category="br">بتل‌رویال</button><button type="button" data-room-category="multi">مولتی</button></div><div class="section-head"><div><h2 id="roomCategoryTitle">روم‌های پیشنهادی</h2><p>یک روم را انتخاب کن تا جزئیاتش را ببینی.</p></div></div><label class="searchbar"><input id="roomSearch" class="field" type="search" maxlength="80" placeholder="جست‌وجوی نام روم، نقشه یا حالت بازی..."></label>
+ <div class="tournament-filter" id="roomCategoryFilter"><button class="active" type="button" data-room-category="all">همه روم‌ها</button></div><div class="section-head"><div><h2 id="roomCategoryTitle">روم‌های پیشنهادی</h2><p>یک روم را انتخاب کن تا جزئیاتش را ببینی.</p></div></div><label class="searchbar"><input id="roomSearch" class="field" type="search" maxlength="80" placeholder="جست‌وجوی نام روم، نقشه یا حالت بازی..."></label>
  <div id="roomCards" class="room-grid"><div class="empty">در حال دریافت روم‌ها...</div></div><div id="roomNoData" class="panel room-empty-state" hidden><strong>هنوز رومی برای ثبت‌نام فعال نشده</strong><p>به‌محض اضافه شدن روم جدید، برای شما در این قسمت نمایش داده می‌شود.</p></div><div id="roomCategoryEmpty" class="empty" hidden>فعلاً رومی در این دسته وجود ندارد.</div><section id="roomDetail" class="panel room-detail" hidden></section>
 </section>
 <section class="page" id="page-ranking">
@@ -1989,24 +1989,34 @@ $("openNotifications").addEventListener("click",async()=>{
  $("notificationsModal").classList.add("show");$("notificationsModal").setAttribute("aria-hidden","false");
  await loadUserNotifications();$("closeNotifications").focus();
 });
-function roomCategory(category){const c=String(category||"").toLowerCase();if(c==="fight")return "fight";if(c==="battle_royale"||c==="br")return "br";if(c==="multiplayer"||c==="multi")return "multi";return "all";}
+let roomCategoryCache=[];
+function roomCategory(category){return category==="all"?"all":String(category||"").replace(/^cat:/,"");}
+function renderRoomCategoryFilters(){const host=$("roomCategoryFilter");if(!host)return;host.innerHTML='<button class="'+((window.ex1ActiveRoomCategory||"all")==="all"?"active":"")+'" type="button" data-room-category="all">همه روم‌ها</button>'+roomCategoryCache.map(x=>'<button class="'+(window.ex1ActiveRoomCategory==="cat:"+x.id?"active":"")+'" type="button" data-room-category="cat:'+esc(x.id)+'">'+esc(x.name)+'</button>').join("");host.querySelectorAll("[data-room-category]").forEach(b=>b.onclick=()=>applyRoomCategory(b.dataset.roomCategory));}
 function roomImagePosition(room){const x=Math.max(0,Math.min(100,Number(room?.room_image_focus_x??50)));const y=Math.max(0,Math.min(100,Number(room?.room_image_focus_y??55)));return x+"% "+y+"%";}
 function formatRoomStart(value){if(!value)return "اعلام نشده";const d=new Date(value);if(Number.isNaN(d.getTime()))return "اعلام نشده";const now=new Date();const today=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();const time=d.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});return today?"امروز ساعت "+time:d.toLocaleDateString("fa-IR",{weekday:"long"})+" ساعت "+time;}
 function roomTier(room){return String(room?.price_category||"").trim()||"بدون دسته‌بندی";}
 function roomCardMarkup(r){
  const endValue=r.ends_at||r.starts_at||"";
  const media=r.room_media_type==="video"&&r.room_video_url?'<video class="room-card-media" muted playsinline preload="metadata" src="'+esc(r.room_video_url)+'"></video>':'<img class="room-card-media" style="object-position:'+roomImagePosition(r)+'" src="'+esc(r.room_image_url||r.tournaments?.cover_image_url||"/room-arena-art.svg")+'" alt="تصویر روم '+esc(r.title)+'" loading="lazy" onerror="this.onerror=null;this.src=&quot;/room-arena-art.svg&quot;;">';
- const prize=Number(r.prize_demo_points||0),entry=Number(r.entry_demo_points||0),registrationOpen=roomRegistrationOpen(r);
+ const prize=Number(r.prize_demo_points||0),killRate=Number(r.kill_reward_per_kill||10),isKill=r.match_type==="kill",entry=Number(r.entry_demo_points||0),registrationOpen=roomRegistrationOpen(r);
  const teamSize=Math.max(1,Math.min(4,Number(r.team_size)||4));
  const capacity=Math.max(1,Number(r.max_teams||r.capacity||25))*teamSize;
  return '<article class="panel room-card room-card-visual '+(roomHasEnded(r)?"room-card-completed":"")+(r.room_effects_enabled===false?"":" has-room-effects")+'" data-room-end-at="'+esc(endValue)+'" data-room-expiry-at="'+(roomExpiryTimestamp(r)||"")+'"><div class="room-card-art">'+media+'<div class="room-card-visual-shade"></div><div class="room-card-effects" aria-hidden="true"></div><div class="room-card-capacity room-card-capacity-overlay"><strong>'+capacity.toLocaleString("fa-IR")+'</strong><span>ظرفیت نفرات</span></div></div><div class="room-card-content">'+
  '<div class="room-card-heading"><div><span class="room-card-phase '+(registrationOpen?"scheduled":"registration-closed")+'">'+esc(roomPhaseLabel(r))+'</span><h3>'+esc(r.title)+'</h3><small>'+esc(r.map||r.game_mode||"مسابقه کالاف دیوتی موبایل")+'</small></div></div>'+
- '<div class="room-card-glass"><div class="room-card-time"><span>▣</span><strong>'+formatRoomStart(r.starts_at)+'</strong></div><div class="room-card-prize"><span class="room-card-trophy">🏆</span><div><small>جایزه نفرات برتر</small><strong>'+prize.toLocaleString("fa-IR")+' استارز</strong></div></div></div>'+
+ '<div class="room-card-glass"><div class="room-card-time"><span>▣</span><strong>'+formatRoomStart(r.starts_at)+'</strong></div><div class="room-card-prize"><span class="room-card-trophy">🏆</span><div><small>'+(isKill?"پاداش هر کیل":"جایزه تیم اول")+'</small><strong>'+(isKill?killRate:prize).toLocaleString("fa-IR")+' استارز</strong></div></div></div>'+
  '<div class="room-card-footer"><span>'+(teamSize===2?"تیم دونفره":"تیم چهارنفره")+'</span></div><button class="room-open-btn" type="button" data-open-room="'+esc(r.id)+'"><span class="room-open-label">مشاهده جزئیات</span><span class="room-entry-label">ورودی: '+entry.toLocaleString("fa-IR")+' استارز</span></button></div></article>';
 }
 function applyRoomCategory(category){
  window.ex1ActiveRoomCategory=category;
  document.querySelectorAll("[data-room-category]").forEach(b=>b.classList.toggle("active",b.dataset.roomCategory===category));
+ const q=($("roomSearch")?.value||"").trim().toLocaleLowerCase(),allRooms=window.ex1Rooms||[];
+ const rooms=allRooms.filter(r=>(category==="all"||String(r.custom_category_id||"")===roomCategory(category))&&(!q||[r.title,r.map,r.game_mode].some(v=>String(v||"").toLocaleLowerCase().includes(q))));
+ const selected=roomCategoryCache.find(x=>"cat:"+x.id===category);$("roomCategoryTitle").textContent=selected?selected.name:"همه روم‌ها";
+ const labels=[...new Set(rooms.map(roomTier))].sort((x,y)=>x.localeCompare(y,"fa"));
+ $("roomCards").innerHTML=rooms.length?labels.map(label=>{const items=rooms.filter(r=>roomTier(r)===label);return '<section class="room-tier-section" aria-label="روم‌های '+esc(label)+'"><div class="room-tier-heading"><strong>'+esc(label)+'</strong><small>'+items.length.toLocaleString("fa-IR")+' روم</small><i></i></div><div class="room-tier-track">'+items.map(roomCardMarkup).join("")+'</div></section>';}).join(""):'<div class="empty">فعلاً رومی در این دسته وجود ندارد.</div>';
+ if($("roomCategoryEmpty"))$("roomCategoryEmpty").hidden=true;
+}
+document.querySelectorAll("[data-room-category]").forEach(b=>b.classList.toggle("active",b.dataset.roomCategory===category));
  const q=($("roomSearch")?.value||"").trim().toLocaleLowerCase();
  const allRooms=window.ex1Rooms||[];
  const rooms=allRooms.filter(r=>(category==="all"||roomCategory(r.game_category)===category)&&(!q||[r.title,r.map,r.game_mode].some(v=>String(v||"").toLocaleLowerCase().includes(q))));
@@ -2080,7 +2090,8 @@ function tickEx1MyRooms(){
 }
 setInterval(tickEx1MyRooms,1000);
 async function loadRooms(){
- const {data:rooms,error}=await sb.from("tournament_rooms").select("id,tournament_id,title,game_mode,game_category,price_category,map,capacity,team_size,max_teams,entry_demo_points,prize_demo_points,prize_second_demo_points,prize_third_demo_points,starts_at,ends_at,created_at,status,room_image_url,room_image_focus_x,room_image_focus_y,room_media_type,room_video_url,rules,tournaments(cover_image_url,status)").in("status",["open","full","closed","completed"]).order("created_at",{ascending:false,nullsFirst:false});
+ const [{data:rooms,error},{data:categories,error:categoryError}]=await Promise.all([sb.from("tournament_rooms").select("id,tournament_id,custom_category_id,match_type,kill_reward_per_kill,title,game_mode,game_category,price_category,map,capacity,team_size,max_teams,entry_demo_points,prize_demo_points,prize_second_demo_points,prize_third_demo_points,starts_at,ends_at,created_at,status,room_image_url,room_image_focus_x,room_image_focus_y,room_media_type,room_video_url,rules,tournaments(cover_image_url,status)").in("status",["open","full","closed","completed"]).order("created_at",{ascending:false,nullsFirst:false}),sb.from("room_categories").select("id,name,sort_order").eq("is_active",true).order("sort_order").order("name")]);
+ if(categoryError)console.warn("Room categories unavailable:",categoryError);roomCategoryCache=categories||[];renderRoomCategoryFilters();
  if(error){$("roomCards").innerHTML='<div class="empty">روم‌ها فعلاً بارگذاری نشدند. کمی بعد دوباره تلاش کن.<br><button class="btn small" type="button" id="retryRoomList">تلاش دوباره</button></div>';$("retryRoomList").onclick=loadRooms;return;}
  const now=Date.now(),rr=(rooms||[]).filter(r=>{const expiry=roomExpiryTimestamp(r);return expiry===null||now<expiry;});
  window.ex1Rooms=rr;
