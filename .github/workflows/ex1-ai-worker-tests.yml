@@ -3,6 +3,7 @@ name: EX1 AI Worker Read-only Guardrails and PostgreSQL CI
 on:
   push:
     branches:
+      - main
       - feature/ex1-central-worker-safe-v1
       - feature/ex1-worker-main-port
     paths:
