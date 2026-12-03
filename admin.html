@@ -576,7 +576,7 @@ function resetRoomForm(){
  $("roomForm").reset();$("rf_id").value="";$("rf_max_teams").value=25;$("rf_team_size").value="4";
  $("rf_capacity").value=100;$("rf_entry_demo_points").value=0;$("rf_game_category").value="battle_royale";$("rf_price_category").value="free";
  $("rf_prize_demo_points").value=0;$("rf_prize_second_demo_points").value=0;$("rf_prize_third_demo_points").value=0;
- $("rf_status").value="open";resetRoomImage();updateRoomCapacity();
+ $("rf_status").value="open";$("rf_match_type").value="team";$("rf_kill_reward_per_kill").value=10;fillRoomCategoryOptions();updateRoomMatchTypeFields();resetRoomImage();updateRoomCapacity();
  $("roomAccessAdminPanel").classList.remove("hidden");
  $("rf_room_code").value="";$("rf_room_password").value="";
  $("rf_room_code").disabled=true;$("rf_room_password").disabled=true;$("publishRoomAccessButton").disabled=true;
@@ -720,7 +720,7 @@ async function loadRooms(){
  const rows=rooms.map(r=>{
   const t=roomTournamentCache.find(x=>x.id===r.tournament_id);
   const actions=canManage?'<button class="action-btn" data-edit-room="'+esc(r.id)+'">ویرایش</button> <button class="action-btn danger" data-delete-room="'+esc(r.id)+'">حذف</button>':"—";
-  return row([esc(r.title),esc(t?.title||"—"),esc(roomCategoryCache.find(x=>x.id===r.custom_category_id)?.name||"—"),esc(r.match_type==="kill"?"کیل‌محور":"تیمی"),esc(r.game_mode||"—"),esc(r.game_category||"uncategorized"),esc(r.price_category||"free"),esc(r.map||"—"),esc(r.max_teams||25)+" تیم",esc(r.team_size===2?"۲ نفره":"۴ نفره"),esc(r.entry_demo_points||0)+" ⭐", "اول "+esc(r.prize_demo_points||0)+" · دوم "+esc(r.prize_second_demo_points||0)+" · سوم "+esc(r.prize_third_demo_points||0),esc(r.status),esc(r.starts_at?new Date(r.starts_at).toLocaleString("fa-IR"):"—"),actions]);
+  return row([esc(r.title),esc(t?.title||"—"),esc(roomCategoryCache.find(x=>x.id===r.custom_category_id)?.name||"—"),esc(r.match_type==="kill"?"کیل‌محور":"تیمی"),esc(r.game_mode||"—"),esc(r.game_category||"uncategorized"),esc(r.price_category||"free"),esc(r.map||"—"),esc(r.max_teams||25)+" تیم",esc(r.team_size===2?"۲ نفره":"۴ نفره"),esc(r.entry_demo_points||0)+" ⭐", r.match_type==="kill"?"هر کیل "+esc(r.kill_reward_per_kill||10)+" ⭐":"اول "+esc(r.prize_demo_points||0)+" · دوم "+esc(r.prize_second_demo_points||0)+" · سوم "+esc(r.prize_third_demo_points||0),esc(r.status),esc(r.starts_at?new Date(r.starts_at).toLocaleString("fa-IR"):"—"),actions]);
  });
  $("roomsTable").innerHTML=rooms.length?table(["نام روم","مسابقه","دسته اختصاصی","نوع روم","حالت","دستهٔ بازی","دستهٔ قیمت","نقشه","جایگاه‌ها","اندازه تیم","ورودی هر نفر","جوایز رتبه‌ها","وضعیت","شروع","عملیات"],rows):'<div class="empty">هنوز رومی ساخته نشده است.</div>';
 }
