@@ -903,9 +903,8 @@ function scheduleEx1RoomRealtimeRefresh(){
   ex1RoomRealtimeTimer=null;
   if(activeRoomDetail&&!$("roomDetail").hidden){
    refreshRoomAccess(activeRoomDetail.id).catch(err=>console.warn("EX1 live room access refresh:",err));
-   return;
-  }
-  loadRooms().catch(err=>console.warn("EX1 live room refresh:",err));
+  }else loadRooms().catch(err=>console.warn("EX1 live room refresh:",err));
+  if(currentUser)loadEx1MyRooms().catch(err=>console.warn("EX1 registered rooms refresh:",err));
  },250);
 }
 sb.channel("ex1-live-room-updates")
@@ -1411,7 +1410,7 @@ async function authState(){
  if(currentUser){
   loadOwnerStories();
   await Promise.all([loadUserSettings(),loadProfile(),loadExplore(),refreshNotificationBadge(),loadEx1MyRooms()]);
- }else{$("exploreUsers").innerHTML='<div class="empty">برای دیدن بازیکنان وارد حساب شو.</div>';await refreshNotificationBadge();}
+ }else{ex1MyRoomsCache=[];renderEx1MyRooms();$("exploreUsers").innerHTML='<div class="empty">برای دیدن بازیکنان وارد حساب شو.</div>';await refreshNotificationBadge();}
 }
 $("authSwitch").onclick=()=>{authMode=authMode==="login"?"signup":"login";$("authTitle").textContent=authMode==="login"?"ورود به EX1 LEGEND":"ساخت حساب EX1";$("authHint").textContent=authMode==="login"?"ایمیل و رمز عبورت را وارد کن.":"نام نمایشی، ایمیل و رمز عبور را وارد کن. رمز باید حداقل ۸ نویسه باشد.";$("authName").hidden=authMode!=="signup";$("authName").required=authMode==="signup";$("authReferralCode").hidden=authMode!=="signup";$("authReferralCode").required=false;$("authPassword").hidden=false;$("authPassword").required=true;$("authPassword").autocomplete=authMode==="signup"?"new-password":"current-password";$("authSubmit").textContent=authMode==="login"?"ورود":"ساخت حساب";$("authSwitch").textContent=authMode==="login"?"ساخت حساب جدید":"بازگشت به ورود";$("forgotPasswordButton").hidden=authMode!=="login";};
 $("forgotPasswordButton").onclick=async()=>{const email=$("authEmail").value.trim();if(!email){$("authEmail").focus();toast("اول ایمیل حساب EX1 را وارد کن.");return;}const button=$("forgotPasswordButton");button.disabled=true;try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/"});if(error)throw error;toast("اگر این ایمیل در EX1 ثبت شده باشد، لینک بازیابی برایت ارسال می‌شود. پوشه هرزنامه را هم بررسی کن.");}catch(err){console.error("EX1 password reset request:",err);toast(err?.message||"ارسال لینک بازیابی انجام نشد.");}finally{button.disabled=false;}};
@@ -2033,6 +2032,7 @@ function ex1MyRoomRemaining(room){
  if(Number.isFinite(finish)&&now>=finish)return {expired:true,label:"مسابقه به پایان رسیده"};
  if(Number.isFinite(start)&&now<start)return {expired:false,live:false,ms:start-now,label:"شروع مسابقه تا"};
  if(Number.isFinite(finish)&&now<finish)return {expired:false,live:true,ms:finish-now,label:"زمان باقی‌مانده"};
+ if(Number.isFinite(start)&&now>=start)return {expired:false,live:true,ms:null,label:"مسابقه در حال برگزاری"};
  return {expired:false,live:false,ms:null,label:"زمان شروع اعلام نشده"};
 }
 function ex1FormatCountdown(ms){
@@ -2050,7 +2050,7 @@ function renderEx1MyRooms(){
   const statusClass=live?"live":"waiting",status=live?"● در حال برگزاری":"◷ به‌زودی";
   return '<article class="ex1-my-room-card"><div class="ex1-my-room-top"><div><div class="ex1-my-room-title">'+esc(room.title||"روم EX1")+'</div><small class="ex1-my-room-mode">'+esc(room.game_mode||"مسابقه")+" · جایگاه "+Number(item.slot_number||0).toLocaleString("fa-IR")+'</small></div><span class="ex1-my-room-status '+statusClass+'">'+status+'</span></div><div class="ex1-my-room-time"><span>'+state.label+'</span><strong data-my-room-countdown="'+esc(item.room_id)+'">'+(state.ms===null?"—":ex1FormatCountdown(state.ms))+'</strong></div><button class="ex1-my-room-open" type="button" data-open-my-room="'+esc(item.room_id)+'">مشاهدهٔ روم ←</button></article>';
  }).join("");
- track.querySelectorAll("[data-open-my-room]").forEach(btn=>btn.onclick=()=>{const room=(window.ex1Rooms||[]).find(x=>String(x.id)===String(btn.dataset.openMyRoom));if(room)showRoomDetail(room);else{setActivePage("rooms");loadRooms().then(()=>{const found=(window.ex1Rooms||[]).find(x=>String(x.id)===String(btn.dataset.openMyRoom));if(found)showRoomDetail(found);});}});
+ track.querySelectorAll("[data-open-my-room]").forEach(btn=>btn.onclick=()=>{const room=(window.ex1Rooms||[]).find(x=>String(x.id)===String(btn.dataset.openMyRoom));if(room)showRoomDetail(room);else{switchPage("rooms");loadRooms().then(()=>{const found=(window.ex1Rooms||[]).find(x=>String(x.id)===String(btn.dataset.openMyRoom));if(found)showRoomDetail(found);});}});
 }
 async function loadEx1MyRooms(){
  const track=$("ex1MyRoomsTrack");if(!track)return;
