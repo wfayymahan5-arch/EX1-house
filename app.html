@@ -2018,19 +2018,6 @@ function applyRoomCategory(category){
  $("roomCards").innerHTML=rooms.length?labels.map(label=>{const items=rooms.filter(r=>roomTier(r)===label);return '<section class="room-tier-section" aria-label="روم‌های '+esc(label)+'"><div class="room-tier-heading"><strong>'+esc(label)+'</strong><small>'+items.length.toLocaleString("fa-IR")+' روم</small><i></i></div><div class="room-tier-track">'+items.map(roomCardMarkup).join("")+'</div></section>';}).join(""):'<div class="empty">فعلاً رومی در این دسته وجود ندارد.</div>';
  if($("roomCategoryEmpty"))$("roomCategoryEmpty").hidden=true;
 }
-document.querySelectorAll("[data-room-category]").forEach(b=>b.classList.toggle("active",b.dataset.roomCategory===category));
- const q=($("roomSearch")?.value||"").trim().toLocaleLowerCase();
- const allRooms=window.ex1Rooms||[];
- const rooms=allRooms.filter(r=>(category==="all"||roomCategory(r.game_category)===category)&&(!q||[r.title,r.map,r.game_mode].some(v=>String(v||"").toLocaleLowerCase().includes(q))));
- $("roomCategoryTitle").textContent=({all:"روم‌های پیشنهادی",fight:"روم‌های فایت",br:"روم‌های بتل‌رویال",multi:"روم‌های مولتی"})[category]||"روم‌های پیشنهادی";
- const labels=[...new Set(rooms.map(roomTier))].sort((x,y)=>x.localeCompare(y,"fa"));
- $("roomCards").innerHTML=rooms.length?labels.map(label=>{
-  const items=rooms.filter(r=>roomTier(r)===label);
-  return '<section class="room-tier-section" aria-label="روم‌های '+esc(label)+'"><div class="room-tier-heading"><strong>'+esc(label)+'</strong><small>'+items.length.toLocaleString("fa-IR")+' روم</small><i></i></div><div class="room-tier-track">'+items.map(roomCardMarkup).join("")+'</div></section>';
- }).join(""):'<div class="empty">فعلاً رومی در این فیلتر وجود ندارد.</div>';
- if($("roomCategoryEmpty"))$("roomCategoryEmpty").hidden=true;
-}
-document.querySelectorAll("[data-room-category]").forEach(b=>b.onclick=()=>applyRoomCategory(b.dataset.roomCategory));
 $("roomSearch").addEventListener("input",()=>applyRoomCategory(window.ex1ActiveRoomCategory||"all"));
 $("roomCards").addEventListener("click",e=>{
  const button=e.target.closest("[data-open-room]");if(!button)return;
