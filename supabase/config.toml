@@ -2,3 +2,6 @@
 # The worker authenticates every request with its own high-entropy header token.
 [functions.ex1-ai-worker]
 verify_jwt = false
+
+[functions.ai-agent-orchestrator]
+verify_jwt = true
