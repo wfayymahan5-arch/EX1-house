@@ -61,7 +61,14 @@ begin
   values ('Tournament room review', 'Inspect tournament room results.', '00000000-0000-0000-0000-000000000001', 'analytics');
 
   insert into private.ai_tasks(title, description, requested_by, assigned_agent_id)
-  values ('Registration rewards', 'Review registration reward payments.', '00000000-0000-0000-0000-000000000001', 'tester');
+  values ('Registration rewards', 'Review registration reward payments.', '00000000-0000-0000-0000-000000000001', 'tester')
+  returning id into v_guard_id;
+
+  select status into v_status from private.ai_tasks where title = 'Tournament room review';
+  if v_status <> 'awaiting_approval' then raise exception 'unsupported_agent_task_was_not_deferred'; end if;
+
+  select status into v_status from private.ai_tasks where id = v_guard_id;
+  if v_status <> 'awaiting_approval' then raise exception 'sensitive_text_task_was_not_deferred'; end if;
 
   v_task := public.ex1_ai_worker_claim_task('ci-worker');
   if v_task is null or (v_task->>'id')::uuid <> v_safe_id then
@@ -75,9 +82,13 @@ begin
   end if;
 
   select status into v_status from private.ai_tasks where id = v_blocked_id;
-  if v_status <> 'queued' then
-    raise exception 'sensitive_task_must_remain_queued';
+  if v_status <> 'awaiting_approval' then
+    raise exception 'sensitive_task_was_not_routed_to_human_review';
   end if;
+  if not exists (
+    select 1 from private.ai_task_events
+     where task_id = v_blocked_id and event_type = 'approval_requested'
+  ) then raise exception 'sensitive_task_review_event_was_not_written'; end if;
 
   v_ok := public.ex1_ai_worker_finish_task(v_safe_id, 'wrong-worker', 'completed', 'غلط');
   if v_ok then raise exception 'wrong_worker_finished_task'; end if;
