@@ -2028,11 +2028,11 @@ function applyRankingSearch(){const q=$("rankingSearch").value.trim().toLocaleLo
 $("rankingSearch").addEventListener("input",applyRankingSearch);
 let ex1MyRoomsCache=[];
 function ex1MyRoomRemaining(room){
- const start=room?.starts_at?new Date(room.starts_at).getTime():NaN,finish=room?.ends_at?new Date(room.ends_at).getTime():NaN,now=Date.now();
- if(Number.isFinite(finish)&&now>=finish)return {expired:true,label:"مسابقه به پایان رسیده"};
+ const start=room?.starts_at?new Date(room.starts_at).getTime():NaN,finish=room?.ends_at?new Date(room.ends_at).getTime():NaN,now=Date.now(),status=String(room?.status||"").toLowerCase();
+ if(["completed","cancelled","canceled"].includes(status))return {expired:true,label:"مسابقه به پایان رسیده"};
  if(Number.isFinite(start)&&now<start)return {expired:false,live:false,ms:start-now,label:"شروع مسابقه تا"};
- if(Number.isFinite(finish)&&now<finish)return {expired:false,live:true,ms:finish-now,label:"زمان باقی‌مانده"};
- if(Number.isFinite(start)&&now>=start)return {expired:false,live:true,ms:null,label:"مسابقه در حال برگزاری"};
+ if(Number.isFinite(start)&&now>=start)return {expired:false,live:true,ms:Number.isFinite(finish)&&now<finish?finish-now:null,label:"در حال برگزاری"};
+ if(Number.isFinite(finish)&&now<finish)return {expired:false,live:false,ms:finish-now,label:"زمان باقی‌مانده"};
  return {expired:false,live:false,ms:null,label:"زمان شروع اعلام نشده"};
 }
 function ex1FormatCountdown(ms){
