@@ -28,6 +28,8 @@ Deno.test("claim uses bounded retries and concurrent-safe row locking", () => {
 
 Deno.test("sensitive workflows are excluded at database level", () => {
   assertStringIncludes(migration, "assigned_agent_id in ('tester','security','daily','analytics')");
+  assertStringIncludes(migration, "status = 'awaiting_approval'");
+  assertStringIncludes(migration, "outside_safe_worker_scope");
   assertStringIncludes(migration, "wallet");
   assertStringIncludes(migration, "پاداش");
   assertStringIncludes(migration, "account|حساب کاربر");
