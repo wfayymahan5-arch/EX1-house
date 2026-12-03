@@ -1359,7 +1359,7 @@ async function loadOwnerStories(force=false){
  })().finally(()=>{ex1OwnerStoriesLoading=null;});
  return ex1OwnerStoriesLoading;
 }
-function openOwnerStory(index){
+async function openOwnerStory(index){
  const story=ex1OwnerStoriesCache[index];if(!story)return;
  const image=$("ex1StoryImage"),video=$("ex1StoryVideo"),viewer=$("ex1StoryViewer");
  video.pause();video.removeAttribute("src");video.hidden=!story.isVideo;image.hidden=story.isVideo;image.removeAttribute("src");
