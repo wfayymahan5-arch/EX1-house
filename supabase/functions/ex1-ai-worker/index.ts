@@ -24,18 +24,30 @@ async function generateReport(title: string, description: string): Promise<{ rep
     "TASK DESCRIPTION:",
     redactSensitiveText(description.slice(0, MAX_TASK_CHARS)),
   ].join("\n");
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-    {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const requestBody = JSON.stringify({
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.2, maxOutputTokens: 1200 },
+  });
+  let response: Response | null = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 1200 },
-      }),
-      signal: AbortSignal.timeout(45000),
-    },
-  );
+      body: requestBody,
+      signal: AbortSignal.timeout(30000),
+    });
+    if (response.ok || ![502, 503, 504].includes(response.status) || attempt === 2) break;
+    const retryDelayMs = 1200 * (attempt + 1);
+    console.warn("gemini_temporary_unavailable_retry", {
+      status: response.status,
+      attempt: attempt + 1,
+      retry_delay_ms: retryDelayMs,
+      model,
+    });
+    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+  }
+  if (!response) throw new Error("GEMINI_NO_RESPONSE");
   if (!response.ok) throw new Error(`GEMINI_HTTP_${response.status}`);
   const data = await response.json();
   const report = (data?.candidates?.[0]?.content?.parts ?? [])
@@ -60,7 +72,6 @@ Deno.serve(async (req: Request) => {
   const db = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  // Each invocation gets a unique lease owner so an expired request cannot finish a task reclaimed by a newer request.
   const workerId = `${Deno.env.get("EX1_WORKER_ID") ?? "ex1-safe-worker"}:${crypto.randomUUID()}`;
 
   const { data: task, error: claimError } = await db.rpc("ex1_ai_worker_claim_task", {
