@@ -1696,7 +1696,7 @@ $("aiTaskForm").addEventListener("submit",async e=>{
    ?"Worker امن در پس‌زمینه برای پردازش وظیفه فراخوانی شد."
    :"این وظیفه برای بازبینی مالک یا گردش‌کار تخصصی نگه داشته شد.";
   $("aiTaskDescription").value="";
-  $("aiTaskMessage").textContent=[result.message||"وظیفه ثبت شد.",routeNote,dispatchNote].join("\\n");
+  $("aiTaskMessage").textContent=[result.message||"وظیفه ثبت شد.",routeNote,dispatchNote].join("\n");
   toast(result.approval_required?"وظیفه برای بازبینی مالک ثبت شد.":result.worker_dispatch_queued?"وظیفه به Worker امن ارسال شد.":"وظیفه ثبت شد.");
   await renderAiCenter();
  }catch(err){
