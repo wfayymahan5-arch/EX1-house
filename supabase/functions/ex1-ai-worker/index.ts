@@ -60,7 +60,8 @@ Deno.serve(async (req: Request) => {
   const db = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const workerId = Deno.env.get("EX1_WORKER_ID") ?? "ex1-safe-worker-v1";
+  // Each invocation gets a unique lease owner so an expired request cannot finish a task reclaimed by a newer request.
+  const workerId = `${Deno.env.get("EX1_WORKER_ID") ?? "ex1-safe-worker"}:${crypto.randomUUID()}`;
 
   const { data: task, error: claimError } = await db.rpc("ex1_ai_worker_claim_task", {
     p_worker_id: workerId,
