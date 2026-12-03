@@ -539,6 +539,15 @@ body{color:var(--ex1-text)}
 @media(max-width:420px){#supportPanel{padding:10px!important}#supportMessages .bubble{font-size:13px!important;max-width:92%!important}#supportChatView{min-height:calc(100dvh - 210px)}}
 </style>
 <style id="ex1-profile-identity-fields-v1">#profileForm label{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;margin:14px 0;text-align:right}#profileForm label .field{display:block;width:100%;min-width:0;margin:0}#profileForm small{display:block;line-height:1.9}</style>
+<style id="ex1-room-detail-page-v2">
+#roomDetail.ex1-room-detail-page{position:fixed!important;z-index:9000!important;inset:env(safe-area-inset-top) 0 calc(74px + env(safe-area-inset-bottom)) 0!important;width:100%!important;height:auto!important;max-height:none!important;margin:0!important;padding:0 0 24px!important;border:0!important;border-radius:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;background:var(--bg,#090817)!important;box-shadow:none!important;scroll-behavior:smooth}
+#roomDetail.ex1-room-detail-page .room-detail-hero{border-radius:0 0 24px 24px;overflow:hidden}
+#roomDetail.ex1-room-detail-page .room-back-btn{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:8}
+#roomDetail.ex1-room-detail-page .room-register-bar{position:sticky!important;bottom:0!important;z-index:9!important;margin:14px 12px calc(10px + env(safe-area-inset-bottom))!important;border-radius:18px!important}
+#roomDetail.ex1-room-detail-page[hidden]{display:none!important}
+#roomCards .room-tier-track{direction:rtl;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+#roomCards .room-tier-track>.room-card{scroll-snap-align:start;flex:0 0 min(78vw,300px)}
+</style>
 </head>
 <style id="ex1-full-project-soft-entry">
 @keyframes ex1PageSoftEnter{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
@@ -1120,7 +1129,7 @@ async function refreshRoomWaitingPlayers(roomId){
 async function refreshRoomAccess(roomId){
  const box=$("roomAccessInline");if(!box||!currentUser){if(box)box.hidden=true;return;}
  const {data,error}=await sb.rpc("get_my_tournament_room_access",{p_room_id:roomId});
- if(error||!data){box.hidden=false;box.innerHTML='<h3>دریافت اطلاعات روم ناموفق بود</h3><p>وضعیت ثبت‌نام و دسترسی به کد و رمز را نتوانستیم بررسی کنیم.</p><button class="btn secondary small" type="button" id="retryRoomAccess">تلاش دوباره</button>';$("retryRoomAccess").onclick=()=>refreshRoomAccess(roomId);return false;}
+ if(error||!data){box.hidden=false;box.innerHTML='<h3>دریافت اطلاعات روم ناموفق بود</h3><p>وضعیت ثبت‌نام و دسترسی به کد و رمز را نتوانستیم بررسی کنیم.</p><button class="btn secondary small" type="button" id="retryRoomAccess">تلاش دوباره</button>';const retry=$("retryRoomAccess");if(retry)retry.onclick=()=>refreshRoomAccess(roomId);return false;}
  box.hidden=false;
  if(data.access_ready!==true){
   const startsAt=data.starts_at||activeRoomDetail?.starts_at||null;
@@ -1134,7 +1143,7 @@ async function refreshRoomAccess(roomId){
    }else countdown="<p><b>زمان شروع:</b> "+new Date(startsAt).toLocaleString("fa-IR")+"</p>";
   }
   box.innerHTML="<h3>دسترسی به اطلاعات روم</h3><p>تیم "+Number(data.slot_number||0).toLocaleString("fa-IR")+" · "+esc(data.team_name||"تیم EX1")+"</p><p>"+statusText+"</p>"+countdown+"<p class=\"muted\">به محض رسیدن زمان شروع، کد و رمز همین‌جا به‌طور خودکار نمایش داده می‌شوند.</p><button class=\"btn secondary small\" type=\"button\" id=\"retryRoomAccess\">بررسی دوباره</button>";
-  $("retryRoomAccess").onclick=()=>refreshRoomAccess(roomId);
+  const retry=$("retryRoomAccess");if(retry)retry.onclick=()=>refreshRoomAccess(roomId);
   return false;
  }
  const wasReady=box.dataset.readyRoom===String(roomId);
@@ -1144,10 +1153,10 @@ async function refreshRoomAccess(roomId){
  let modal=$(modalId);
  if(!modal){modal=document.createElement("div");modal.id=modalId;modal.className="ex1-room-access-overlay";modal.hidden=true;document.body.appendChild(modal);}
  modal.innerHTML='<section class="ex1-room-access-card" role="dialog" aria-modal="true" aria-labelledby="ex1RoomAccessTitle"><button class="ex1-room-access-close" type="button" aria-label="بستن" data-close-room-access>×</button><div class="ex1-room-access-brand"><span>EX1</span><small>LEGEND ARENA</small></div><div class="ex1-room-access-pulse">⌁</div><h2 id="ex1RoomAccessTitle">روم آمادهٔ ورود است</h2><p class="ex1-room-access-sub">اطلاعات ورود مخصوص اعضای ثبت‌نام‌شدهٔ این تیم</p><div class="ex1-room-access-teamlabel">تیم '+Number(data.slot_number).toLocaleString("fa-IR")+' · '+esc(data.team_name||"تیم EX1")+'</div><div class="ex1-room-credential"><div><small>ROOM ID · کد روم</small><strong class="allow-select">'+esc(data.room_code)+'</strong></div><button type="button" data-copy-room="code" aria-label="کپی کد روم">کپی</button></div><div class="ex1-room-credential"><div><small>ROOM PASSWORD · رمز روم</small><strong class="allow-select">'+esc(data.room_password)+'</strong></div><button type="button" data-copy-room="password" aria-label="کپی رمز روم">کپی</button></div><p class="ex1-room-access-foot">قبل از ورود، کد و رمز را با دقت وارد کن.</p></section>';
- modal.querySelector("[data-close-room-access]").onclick=()=>{modal.hidden=true;};
+ const closeButton=modal.querySelector("[data-close-room-access]");if(closeButton)closeButton.onclick=()=>{modal.hidden=true;};
  modal.onclick=event=>{if(event.target===modal)modal.hidden=true;};
  modal.querySelectorAll("[data-copy-room]").forEach(btn=>btn.onclick=async()=>{const value=btn.dataset.copyRoom==="code"?data.room_code:data.room_password;try{await navigator.clipboard.writeText(value);toast("کپی شد.");}catch{toast("کپی خودکار در این مرورگر در دسترس نیست؛ متن را انتخاب و کپی کن.");}});
- $("openRoomAccessModal").onclick=()=>{modal.hidden=false;};
+ const openButton=$("openRoomAccessModal");if(openButton)openButton.onclick=()=>{modal.hidden=false;};
  if(!wasReady)modal.hidden=false;
  return true;
 }
@@ -1218,10 +1227,23 @@ async function showRoomDetail(room){
   const rewardInfo=room.match_type==="kill" ? ("<section class='room-kill-reward'><h3>🎯 پاداش کیل</h3><div class='room-prize-list'><div class='room-prize-card first'><span class='room-prize-medal'>⚡</span><div><small>به‌ازای هر کیل تأییدشده</small><strong>"+Number(room.kill_reward_per_kill||10).toLocaleString("fa-IR")+" استارز</strong></div></div></div></section>") : "";
  const teamSize=Math.max(1,Math.min(4,Number(room.team_size)||4));
  $("roomDetail").innerHTML='<div class="room-detail-hero">'+media+'<div class="room-hero-shade"></div><div class="room-hero-title"><span class="room-live-tag">'+roomPhaseLabel(room)+'</span><h2>'+esc(room.title)+'</h2><small translate="no">EX1 LEGEND · BATTLE ARENA</small></div><button class="room-back-btn" type="button" id="roomBackToList">بازگشت به روم‌ها</button></div><div class="room-summary-grid"><div><small>فرمت</small><strong>'+(room.team_size===2?"دو نفره":"چهار نفره")+'</strong></div><div><small>زمان شروع</small><strong>'+formatRoomStart(room.starts_at)+'</strong></div><div><small>ورودی هر بازیکن</small><strong>'+Number(room.entry_demo_points||0).toLocaleString("fa-IR")+' استارز</strong></div><div class="room-prize-summary"><small>جوایز این روم</small><strong>'+(room.match_type==="kill"?"پاداش به‌ازای هر کیل":"جایزه‌های رتبه‌بندی") +'</strong></div><div><small>ظرفیت</small><strong>'+n+' تیم</strong></div></div>'+rewardInfo+'<div class="room-support-shortcut"><button type="button" class="btn secondary small" id="roomSupportFaq">❔ سؤالی درباره این روم داری؟</button></div><section class="room-prize-podium" aria-label="جوایز رتبه‌های برتر"><h3>🏆 جوایز رتبه‌های برتر</h3><div class="room-prize-list"><div class="room-prize-card first"><span class="room-prize-medal">🥇</span><div><small>تیم اول</small><strong>'+Number(room.prize_demo_points||0).toLocaleString("fa-IR")+' استارز</strong></div></div><div class="room-prize-card second"><span class="room-prize-medal">🥈</span><div><small>تیم دوم</small><strong>'+Number(room.prize_second_demo_points||0).toLocaleString("fa-IR")+' استارز</strong></div></div><div class="room-prize-card third"><span class="room-prize-medal">🥉</span><div><small>تیم سوم</small><strong>'+Number(room.prize_third_demo_points||0).toLocaleString("fa-IR")+' استارز</strong></div></div></div></section><div class="room-tabs"><button class="active" type="button" data-room-tab="teams">تیم‌ها</button><button type="button" data-room-tab="rules">قوانین</button><button type="button" data-room-tab="results">نتایج</button></div><div id="roomAccessInline" class="panel" style="margin:12px 14px" hidden></div><div id="roomTeamsPanel"><div class="room-section-title"><span></span><div><h3>لیست تیم‌ها</h3><small>وضعیت جایگاه‌ها از دیتابیس به‌روز می‌شود</small></div></div><div class="muted" id="roomSlotsMessage">در حال دریافت جایگاه‌ها...</div><div class="team-slots" id="roomSlotsList"></div><section id="roomWaitingPanel" hidden><div class="room-section-title"><span></span><div><h3>بازیکنان در انتظار تشکیل تیم</h3><small>ثبت‌نام انفرادی تا تکمیل تعداد اعضا</small></div></div><div id="roomWaitingPlayers" class="user-list" style="padding:0 14px 12px"></div></section><div id="soloQueueStatus" class="muted" style="margin:12px 14px;padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08" hidden></div></div><div id="roomResultsPanel" class="room-results" hidden><h3>نتایج همین روم</h3><div id="roomResultsContent" class="muted">در حال دریافت...</div></div><div id="roomRulesPanel" class="room-rules" hidden><div class="room-section-title"><span></span><div><h3>قوانین و توضیحات</h3><small>قبل از ثبت‌نام قوانین روم را بخوان</small></div></div><div class="room-rules-copy">'+esc(room.rules||"قوانین اختصاصی برای این روم ثبت نشده است.")+'</div></div><div class="room-register-bar" id="roomRegisterBar"><div><small>ورودی هر بازیکن</small><strong>'+Number(room.entry_demo_points||0).toLocaleString("fa-IR")+' استارز</strong></div><button type="button" id="roomMainJoin" '+(room.status!=="open"?"disabled":"")+'>ثبت‌نام در روم <b>⚡</b></button></div>';
- $("roomDetail").hidden=false;$("roomDetail").dataset.matchType=room.match_type||"team";
- $("roomSupportFaq").onclick=()=>openSupportWithCategory("rooms");
+ $("roomDetail").hidden=false;$("roomDetail").classList.add("ex1-room-detail-page");$("roomDetail").dataset.matchType=room.match_type||"team";
+ ["roomCategoryFilter","roomCards","roomNoData","roomCategoryEmpty"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
+ const search=$("roomSearch");if(search?.parentElement)search.parentElement.hidden=true;
+ const sectionHead=$("roomCategoryTitle")?.closest(".section-head");if(sectionHead)sectionHead.hidden=true;
+ const supportButton=$("roomSupportFaq");if(supportButton)supportButton.onclick=()=>openSupportWithCategory("rooms");
  const roomRegisterBar=$("roomRegisterBar");if(roomRegisterBar)document.body.appendChild(roomRegisterBar);if(roomRegisterBar&&!roomRegistrationOpen(room)){const join=$("roomMainJoin");if(join){join.disabled=true;join.textContent=roomRegistrationLabel(room).replace(/^●\s*/,"");}}
- $("roomBackToList").onclick=()=>{if(window.ex1RoomAccessTimer){clearInterval(window.ex1RoomAccessTimer);window.ex1RoomAccessTimer=null;}if(roomStartReleaseTimer){clearTimeout(roomStartReleaseTimer);roomStartReleaseTimer=null;}activeRoomDetail=null;$("roomRegisterBar")?.remove();$("roomDetail").hidden=true;loadRooms().catch(err=>console.warn("EX1 room list refresh:",err));document.getElementById("roomCards").scrollIntoView({behavior:"smooth",block:"start"});};
+ const backButton=$("roomBackToList");if(backButton)backButton.onclick=()=>{
+ if(window.ex1RoomAccessTimer){clearInterval(window.ex1RoomAccessTimer);window.ex1RoomAccessTimer=null;}
+ if(roomStartReleaseTimer){clearTimeout(roomStartReleaseTimer);roomStartReleaseTimer=null;}
+ activeRoomDetail=null;$("roomRegisterBar")?.remove();
+ $("roomDetail").classList.remove("ex1-room-detail-page");$("roomDetail").hidden=true;
+ ["roomCategoryFilter","roomCards","roomNoData","roomCategoryEmpty"].forEach(id=>{const el=$(id);if(el)el.hidden=false;});
+ const search=$("roomSearch");if(search?.parentElement)search.parentElement.hidden=false;
+ const sectionHead=$("roomCategoryTitle")?.closest(".section-head");if(sectionHead)sectionHead.hidden=false;
+ loadRooms().catch(err=>console.warn("EX1 room list refresh:",err));
+ $("roomCards")?.scrollIntoView({behavior:"smooth",block:"start"});
+};
  $("roomDetail").querySelectorAll("[data-room-tab]").forEach(b=>b.onclick=()=>{const tab=b.dataset.roomTab,rules=tab==="rules",results=tab==="results";$("roomTeamsPanel").hidden=rules||results;$("roomRulesPanel").hidden=!rules;$("roomResultsPanel").hidden=!results;if(results)loadRoomResults(room.id);$("roomDetail").querySelectorAll("[data-room-tab]").forEach(x=>x.classList.toggle("active",x===b));});
  $("roomMainJoin").disabled=true;$("roomMainJoin").textContent="در حال دریافت جایگاه‌ها...";$("roomMainJoin").onclick=()=>{const first=$("roomSlotsList").querySelector("[data-room-slot]");if(!first){toast("فعلاً جایگاه خالی برای ثبت‌نام وجود ندارد.");return;}openRoomJoin(room,Number(first.dataset.roomSlot));};
  const {data:occupied,error}=await sb.rpc("get_tournament_room_slots",{p_room_id:room.id});
@@ -1996,7 +2018,10 @@ function roomCategory(category){return category==="all"?"all":String(category||"
 function renderRoomCategoryFilters(){const host=$("roomCategoryFilter");if(!host)return;host.innerHTML='<button class="'+((window.ex1ActiveRoomCategory||"all")==="all"?"active":"")+'" type="button" data-room-category="all">همه روم‌ها</button>'+roomCategoryCache.map(x=>'<button class="'+(window.ex1ActiveRoomCategory==="cat:"+x.id?"active":"")+'" type="button" data-room-category="cat:'+esc(x.id)+'">'+esc(x.name)+'</button>').join("");host.querySelectorAll("[data-room-category]").forEach(b=>b.onclick=()=>applyRoomCategory(b.dataset.roomCategory));}
 function roomImagePosition(room){const x=Math.max(0,Math.min(100,Number(room?.room_image_focus_x??50)));const y=Math.max(0,Math.min(100,Number(room?.room_image_focus_y??55)));return x+"% "+y+"%";}
 function formatRoomStart(value){if(!value)return "اعلام نشده";const d=new Date(value);if(Number.isNaN(d.getTime()))return "اعلام نشده";const now=new Date();const today=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();const time=d.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});return today?"امروز ساعت "+time:d.toLocaleDateString("fa-IR",{weekday:"long"})+" ساعت "+time;}
-function roomTier(room){return String(room?.price_category||"").trim()||"بدون دسته‌بندی";}
+function roomTier(room){
+ const custom=roomCategoryCache.find(x=>String(x.id)===String(room?.custom_category_id||""));
+ return String(custom?.name||room?.price_category||"بدون دسته‌بندی").trim();
+}
 function roomCardMarkup(r){
  const endValue=r.ends_at||r.starts_at||"";
  const media=r.room_media_type==="video"&&r.room_video_url?'<video class="room-card-media" muted playsinline preload="metadata" src="'+esc(r.room_video_url)+'"></video>':'<img class="room-card-media" style="object-position:'+roomImagePosition(r)+'" src="'+esc(r.room_image_url||r.tournaments?.cover_image_url||"/room-arena-art.svg")+'" alt="تصویر روم '+esc(r.title)+'" loading="lazy" onerror="this.onerror=null;this.src=&quot;/room-arena-art.svg&quot;;">';
@@ -2081,7 +2106,7 @@ setInterval(tickEx1MyRooms,1000);
 async function loadRooms(){
  const [{data:rooms,error},{data:categories,error:categoryError}]=await Promise.all([sb.from("tournament_rooms").select("id,tournament_id,custom_category_id,match_type,kill_reward_per_kill,title,game_mode,game_category,price_category,map,capacity,team_size,max_teams,entry_demo_points,prize_demo_points,prize_second_demo_points,prize_third_demo_points,starts_at,ends_at,created_at,status,room_image_url,room_image_focus_x,room_image_focus_y,room_media_type,room_video_url,rules,tournaments(cover_image_url,status)").in("status",["open","full","closed","completed"]).order("created_at",{ascending:false,nullsFirst:false}),sb.from("room_categories").select("id,name,sort_order").eq("is_active",true).order("sort_order").order("name")]);
  if(categoryError)console.warn("Room categories unavailable:",categoryError);roomCategoryCache=categories||[];renderRoomCategoryFilters();
- if(error){$("roomCards").innerHTML='<div class="empty">روم‌ها فعلاً بارگذاری نشدند. کمی بعد دوباره تلاش کن.<br><button class="btn small" type="button" id="retryRoomList">تلاش دوباره</button></div>';$("retryRoomList").onclick=loadRooms;return;}
+ if(error){$("roomCards").innerHTML='<div class="empty">روم‌ها فعلاً بارگذاری نشدند. کمی بعد دوباره تلاش کن.<br><button class="btn small" type="button" id="retryRoomList">تلاش دوباره</button></div>';const retry=$("retryRoomList");if(retry)retry.onclick=loadRooms;return;}
  const now=Date.now(),rr=(rooms||[]).filter(r=>{const expiry=roomExpiryTimestamp(r);return expiry===null||now<expiry;});
  window.ex1Rooms=rr;
  $("roomNoData").hidden=true;
