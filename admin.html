@@ -368,6 +368,42 @@ td{color:#e8e5f5}tr:hover td{background:rgba(139,92,246,.055)}
 }
 </style>
 
+<style id="ex1-room-reward-category-fix">
+/* Correctly hide inactive reward mode fields despite form label display rules */
+.manager-form label[hidden]{display:none!important}
+#roomForm[data-reward-mode="kill"] #rf_kill_reward_wrap{display:block}
+#roomForm[data-reward-mode="kill"] #rf_team_prize_first_wrap,
+#roomForm[data-reward-mode="kill"] #rf_team_prize_second_wrap,
+#roomForm[data-reward-mode="kill"] #rf_team_prize_third_wrap{display:none!important}
+#roomForm[data-reward-mode="team"] #rf_kill_reward_wrap{display:none!important}
+#roomForm[data-reward-mode="team"] #rf_team_prize_first_wrap,
+#roomForm[data-reward-mode="team"] #rf_team_prize_second_wrap,
+#roomForm[data-reward-mode="team"] #rf_team_prize_third_wrap{display:block}
+#roomCategoryAdmin{position:relative;overflow:hidden;border:1px solid #7652bd!important;background:radial-gradient(ellipse at 90% 0%,#8b5cf62b,transparent 48%),linear-gradient(145deg,#19142a,#101321)!important;box-shadow:0 10px 28px #0005,0 0 22px #8b5cf61c!important;transition:border-color .25s,box-shadow .25s}
+#roomCategoryAdmin h3{display:flex;align-items:center;gap:9px;color:#e8dcff}
+#roomCategoryAdmin h3:before{content:"✦";color:#43dff2;text-shadow:0 0 12px #43dff2;font-size:20px}
+#roomCategoryAdmin .formgrid{align-items:end}
+#newRoomCategoryName{min-height:44px;border-color:#644b91;background:#0b0b16;transition:border-color .2s,box-shadow .2s,transform .2s}
+#newRoomCategoryName:focus{border-color:#b78aff;box-shadow:0 0 0 3px #9b5cff2b,0 0 20px #9b5cff25;transform:translateY(-1px)}
+#newRoomCategoryName.ex1-field-error{border-color:#fb7185!important;box-shadow:0 0 0 3px #fb718522!important;animation:ex1CategoryShake .28s}
+#addRoomCategoryButton{min-height:44px;align-self:end;background:linear-gradient(110deg,#8b5cf6,#3b82c4);border:0;box-shadow:0 6px 20px #8b5cf644;position:relative;overflow:hidden}
+#addRoomCategoryButton:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 25%,#ffffff35 50%,transparent 75%);transform:translateX(-130%);transition:transform .55s}
+#addRoomCategoryButton:hover:after{transform:translateX(130%)}
+#addRoomCategoryButton.is-saving{filter:saturate(.7);opacity:.8}
+#roomCategoriesManager{display:grid;gap:8px;margin-top:14px}
+.ex1-category-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #49366e;border-radius:12px;background:linear-gradient(100deg,#211832,#111522);animation:ex1CategoryEnter .34s both;animation-delay:calc(min(var(--category-index),8)*35ms);transition:transform .2s,border-color .2s,box-shadow .2s}
+.ex1-category-row:hover{transform:translateX(-3px);border-color:#8b5cf6;box-shadow:0 5px 18px #8b5cf626}
+.ex1-category-name{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px}
+.ex1-category-name i{width:8px;height:8px;border-radius:50%;background:#35d8e9;box-shadow:0 0 12px #35d8e9;flex:0 0 8px}
+.ex1-category-actions{display:flex;gap:7px;flex-wrap:wrap}
+.ex1-category-empty{padding:15px;text-align:center;border:1px dashed #66518a;border-radius:12px;color:#aaa0c4;background:#ffffff05}
+.ex1-category-success{animation:ex1CategoryPulse .65s ease}
+@keyframes ex1CategoryEnter{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ex1CategoryPulse{50%{box-shadow:0 0 0 2px #34d39977,0 0 28px #34d39933}}
+@keyframes ex1CategoryShake{25%{transform:translateX(3px)}75%{transform:translateX(-3px)}}
+@media(max-width:620px){.ex1-category-row{align-items:flex-start;flex-direction:column}.ex1-category-actions{width:100%}.ex1-category-actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){.ex1-category-row,#roomCategoryAdmin,#newRoomCategoryName{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body><div class="wrap">
 <header class="top"><div class="brand" translate="no"><img src="/ex1-legend-mark.svg" alt="" width="30" height="30" style="vertical-align:middle;margin-inline-end:7px">EX1 <span>LEGEND</span> <small style="color:#9998b2;font-size:12px">/ مدیریت</small></div><a class="btn" href="/">بازگشت به سایت ↗</a></header>
@@ -699,10 +735,49 @@ function fillRoomTournamentOptions(selected){
  $("rf_tournament_id").innerHTML='<option value="">بدون مسابقه</option>'+roomTournamentCache.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===selected?"selected":"")+'>'+esc(t.title)+'</option>').join("");
 }
 function fillRoomCategoryOptions(selected){$("rf_custom_category_id").innerHTML='<option value="">بدون دسته‌بندی</option>'+roomCategoryCache.filter(x=>x.is_active).map(x=>'<option value="'+esc(x.id)+'" '+(x.id===selected?"selected":"")+'>'+esc(x.name)+'</option>').join("");}
-async function loadRoomCategories(){const {data,error}=await sb.from("room_categories").select("id,name,is_active,sort_order").order("sort_order").order("name");if(error)throw error;roomCategoryCache=data||[];fillRoomCategoryOptions($("rf_custom_category_id")?.value);const host=$("roomCategoriesManager");if(host)host.innerHTML=roomCategoryCache.map(x=>'<div class="row"><span>'+esc(x.name)+'</span><button type="button" data-edit-room-category="'+esc(x.id)+'">ویرایش</button><button type="button" data-delete-room-category="'+esc(x.id)+'">حذف</button></div>').join("")||'<p>دسته‌بندی‌ای وجود ندارد.</p>';}
-function updateRoomMatchTypeFields(){const kill=$("rf_match_type").value==="kill";$("rf_kill_reward_wrap").hidden=!kill;["rf_team_prize_first_wrap","rf_team_prize_second_wrap","rf_team_prize_third_wrap"].forEach(id=>$(id).hidden=kill);}
+async function loadRoomCategories(){
+ const {data,error}=await sb.from("room_categories").select("id,name,is_active,sort_order").order("sort_order").order("name");
+ if(error)throw error;
+ roomCategoryCache=data||[];
+ fillRoomCategoryOptions($("rf_custom_category_id")?.value);
+ const host=$("roomCategoriesManager");
+ if(host)host.innerHTML=roomCategoryCache.map((x,index)=>'<div class="ex1-category-row" style="--category-index:'+index+'"><span class="ex1-category-name"><i></i>'+esc(x.name)+'</span><div class="ex1-category-actions"><button class="action-btn" type="button" data-edit-room-category="'+esc(x.id)+'">ویرایش</button><button class="action-btn danger" type="button" data-delete-room-category="'+esc(x.id)+'">حذف</button></div></div>').join("")||'<p class="ex1-category-empty">هنوز دسته‌بندی‌ای ساخته نشده؛ اولین دسته را اضافه کن ✦</p>';
+}
+function updateRoomMatchTypeFields(){
+ const kill=$("rf_match_type").value==="kill";
+ const killWrap=$("rf_kill_reward_wrap");
+ const teamIds=["rf_team_prize_first_wrap","rf_team_prize_second_wrap","rf_team_prize_third_wrap"];
+ killWrap.hidden=!kill;
+ const killInput=$("rf_kill_reward_per_kill");
+ killInput.required=kill;
+ teamIds.forEach(id=>{
+  const wrap=$(id),input=wrap.querySelector("input");
+  wrap.hidden=kill;
+  input.required=!kill;
+ });
+ const form=$("roomForm");
+ if(form){form.dataset.rewardMode=kill?"kill":"team";}
+}
 $("rf_match_type").addEventListener("change",updateRoomMatchTypeFields);
-$("addRoomCategoryButton").onclick=async()=>{if(!isOwner)return toast("فقط مالک می‌تواند دسته‌بندی بسازد.");const name=$("newRoomCategoryName").value.trim();if(!name)return toast("نام دسته‌بندی را وارد کن.");const {data:u}=await sb.auth.getUser();const {error}=await sb.from("room_categories").insert({name,created_by:u.user?.id||null});if(error)return toast("ثبت نشد: "+error.message);$("newRoomCategoryName").value="";await loadRoomCategories();};
+$("addRoomCategoryButton").onclick=async()=>{
+ if(!isOwner)return toast("فقط مالک می‌تواند دسته‌بندی بسازد.");
+ const input=$("newRoomCategoryName"),button=$("addRoomCategoryButton"),name=input.value.trim();
+ if(!name){input.focus();input.classList.add("ex1-field-error");setTimeout(()=>input.classList.remove("ex1-field-error"),650);return toast("نام دسته‌بندی را وارد کن.");}
+ if(roomCategoryCache.some(x=>x.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase()))return toast("این دسته‌بندی قبلاً ثبت شده است.");
+ button.disabled=true;button.classList.add("is-saving");button.textContent="در حال ثبت…";
+ try{
+  const {data:u}=await sb.auth.getUser();
+  const {error}=await sb.from("room_categories").insert({name,created_by:u.user?.id||null});
+  if(error)throw error;
+  input.value="";
+  await loadRoomCategories();
+  toast("دسته‌بندی با موفقیت اضافه شد ✦");
+  $("roomCategoryAdmin").classList.remove("ex1-category-success");
+  void $("roomCategoryAdmin").offsetWidth;
+  $("roomCategoryAdmin").classList.add("ex1-category-success");
+ }catch(err){toast("ثبت نشد: "+(err.message||"خطای نامشخص"));}
+ finally{button.disabled=false;button.classList.remove("is-saving");button.textContent="افزودن دسته‌بندی";}
+};
 $("roomCategoriesManager").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-room-category]"),del=e.target.closest("[data-delete-room-category]");if(!edit&&!del)return;if(!isOwner)return toast("فقط مالک می‌تواند مدیریت کند.");const id=edit?edit.dataset.editRoomCategory:del.dataset.deleteRoomCategory;const item=roomCategoryCache.find(x=>x.id===id);if(!item)return;if(edit){const name=prompt("نام دسته‌بندی:",item.name);if(name===null||!name.trim())return;const {error}=await sb.from("room_categories").update({name:name.trim()}).eq("id",id);if(error)return toast(error.message);}else{if(!confirm("دسته‌بندی حذف شود؟"))return;const {error}=await sb.from("room_categories").delete().eq("id",id);if(error)return toast(error.message);}await loadRoomCategories();await loadRooms();});
 async function loadRooms(){
  const [tournamentsResult,roomsResult]=await Promise.all([
