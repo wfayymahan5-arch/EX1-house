@@ -1354,14 +1354,17 @@ async function loadOwnerStories(force=false){
    ex1OwnerStoriesLoadedAt=Date.now();host.hidden=!ex1OwnerStoriesCache.length;
    const ownerName=ownerProfile?.display_name||ownerProfile?.username||"مالک EX1";
    const initial=esc(ownerName.slice(0,1).toUpperCase()||"E");
-   track.innerHTML=ex1OwnerStoriesCache.map((story,index)=>'<button type="button" class="ex1-owner-story" data-owner-story="'+index+'" aria-label="مشاهده استوری مالک"><span class="ex1-owner-story-ring">'+(avatarUrl?'<img src="'+esc(avatarUrl)+'" alt="" loading="eager" decoding="async">':'<span class="ex1-owner-story-avatar">'+initial+'</span>')+'</span><small>'+esc(ownerName)+'</small></button>').join("");
+   track.innerHTML=ex1OwnerStoriesCache.length?'<button type="button" class="ex1-owner-story" data-owner-story="0" aria-label="مشاهده استوری مالک"><span class="ex1-owner-story-ring">'+(avatarUrl?'<img src="'+esc(avatarUrl)+'" alt="" loading="eager" decoding="async">':'<span class="ex1-owner-story-avatar">'+initial+'</span>')+'</span><small>'+esc(ownerName)+'</small></button>':"";
   }catch(error){console.warn("EX1 owner stories:",error?.message||error);if(!ex1OwnerStoriesCache.length)host.hidden=true;}
  })().finally(()=>{ex1OwnerStoriesLoading=null;});
  return ex1OwnerStoriesLoading;
 }
 async function openOwnerStory(index){
- const story=ex1OwnerStoriesCache[index];if(!story)return;
+ if(!ex1OwnerStoriesCache.length)return;
+ index=(index%ex1OwnerStoriesCache.length+ex1OwnerStoriesCache.length)%ex1OwnerStoriesCache.length;
+ const story=ex1OwnerStoriesCache[index];
  const image=$("ex1StoryImage"),video=$("ex1StoryVideo"),viewer=$("ex1StoryViewer");
+ viewer.dataset.storyIndex=String(index);
  video.pause();video.removeAttribute("src");video.hidden=!story.isVideo;image.hidden=story.isVideo;image.removeAttribute("src");
  $("ex1StoryCaption").textContent=story.caption||"";viewer.hidden=false;document.body.style.overflow="hidden";
  const {data:signed,error:signError}=await sb.storage.from("social-media").createSignedUrl(story.media_path,3600);
@@ -1371,7 +1374,15 @@ async function openOwnerStory(index){
 function closeOwnerStory(){$("ex1StoryViewer").hidden=true;$("ex1StoryImage").removeAttribute("src");const video=$("ex1StoryVideo");video.pause();video.removeAttribute("src");video.load();video.hidden=true;$("ex1StoryImage").hidden=false;document.body.style.overflow="";}
 $("ex1OwnerStoriesTrack")?.addEventListener("click",event=>{const button=event.target.closest("[data-owner-story]");if(button)openOwnerStory(Number(button.dataset.ownerStory));});
 $("ex1StoryClose")?.addEventListener("click",closeOwnerStory);
-$("ex1StoryViewer")?.addEventListener("click",event=>{if(event.target===$("ex1StoryViewer"))closeOwnerStory();});
+$("ex1StoryViewer")?.addEventListener("click",event=>{
+ const viewer=$("ex1StoryViewer"),image=$("ex1StoryImage"),video=$("ex1StoryVideo");
+ if(event.target===viewer){closeOwnerStory();return;}
+ if(event.target===image&&ex1OwnerStoriesCache.length>1){
+  const rect=viewer.getBoundingClientRect(),next=event.clientX<rect.left+rect.width/2;
+  openOwnerStory((Number(viewer.dataset.storyIndex)||0)+(next?1:-1));
+ }
+});
+$("ex1StoryVideo")?.addEventListener("ended",()=>{if(ex1OwnerStoriesCache.length>1)openOwnerStory((Number($("ex1StoryViewer").dataset.storyIndex)||0)+1);});
 setInterval(()=>{if(currentUser&&!document.hidden)loadOwnerStories(true);},300000);
 async function authState(){
  // getSession restores the locally persisted session immediately on app relaunch.
