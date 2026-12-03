@@ -399,10 +399,14 @@ td{color:#e8e5f5}tr:hover td{background:rgba(139,92,246,.055)}
 </section>
 <section class="section tab hidden" id="rooms">
 <div class="row"><h2>مدیریت روم‌ها</h2><button class="btn primary" id="addRoomButton">افزودن روم جدید</button></div>
+<div id="roomCategoryAdmin" class="manager-form" style="margin:12px 0"><h3>مدیریت دسته‌بندی‌های اختصاصی</h3><div class="formgrid"><label>نام دسته‌بندی<input id="newRoomCategoryName" maxlength="48"></label><button class="btn" type="button" id="addRoomCategoryButton">افزودن دسته‌بندی</button></div><div id="roomCategoriesManager"></div></div>
 <form id="roomForm" class="manager-form hidden">
 <input id="rf_id" type="hidden">
 <div class="formgrid">
-<label>مسابقه مرتبط<select id="rf_tournament_id" required></select></label>
+<label>مسابقه مرتبط (اختیاری)<select id="rf_tournament_id"></select></label>
+<label>دسته‌بندی اختصاصی<select id="rf_custom_category_id"><option value="">بدون دسته‌بندی</option></select></label>
+<label>نوع روم<select id="rf_match_type"><option value="team">تیمی (بر اساس رتبه)</option><option value="kill">کیل‌محور (به‌ازای هر کیل)</option></select></label>
+<label id="rf_kill_reward_wrap">استارز هر کیل<input id="rf_kill_reward_per_kill" type="number" min="0" max="1000000" step="1" value="10"></label>
 <label>نام روم<input id="rf_title" required maxlength="120"></label>
 <label>حالت بازی<input id="rf_game_mode" maxlength="80" placeholder="Battle Royale"></label>
 <label>دستهٔ نوع بازی<select id="rf_game_category" required><option value="battle_royale">بتل‌رویال</option><option value="fight">فایت</option><option value="multiplayer">مولتی‌پلیر</option><option value="uncategorized">بدون دسته‌بندی</option></select></label>
@@ -412,9 +416,9 @@ td{color:#e8e5f5}tr:hover td{background:rgba(139,92,246,.055)}
 <label>ظرفیت کل بازیکنان<input id="rf_capacity" type="number" value="100" readonly></label>
 <label>ورودی هر بازیکن (استارز)<input id="rf_entry_demo_points" type="number" min="0" max="1000000000" step="1" value="0" required></label>
 <label>دسته‌بندی ورودی<select id="rf_price_category" required><option value="free">رایگان (ورودی صفر)</option><option value="economy">اقتصادی (ورودی امتیازی)</option><option value="expensive">ویژه (ورودی امتیازی)</option></select></label><p class="muted wide">ورودی صفر = رایگان؛ ورودی بیشتر از صفر = اقتصادی یا ویژه.</p>
-<label>جایزه تیم اول (استارز)<input id="rf_prize_demo_points" type="number" min="0" max="1000000000" step="1" value="0" required></label>
-<label>جایزه تیم دوم (استارز)<input id="rf_prize_second_demo_points" type="number" min="0" max="1000000000" step="1" value="0" required></label>
-<label>جایزه تیم سوم (استارز)<input id="rf_prize_third_demo_points" type="number" min="0" max="1000000000" step="1" value="0" required></label>
+<label id="rf_team_prize_first_wrap">جایزه تیم اول (استارز)<input id="rf_prize_demo_points" type="number" min="0" max="1000000000" step="1" value="0" required></label>
+<label id="rf_team_prize_second_wrap">جایزه تیم دوم (استارز)<input id="rf_prize_second_demo_points" type="number" min="0" max="1000000000" step="1" value="0" required></label>
+<label id="rf_team_prize_third_wrap">جایزه تیم سوم (استارز)<input id="rf_prize_third_demo_points" type="number" min="0" max="1000000000" step="1" value="0" required></label>
 <label>زمان شروع<input id="rf_starts_at" type="datetime-local"></label>
 <label>زمان پایان<input id="rf_ends_at" type="datetime-local"></label>
 <label>وضعیت<select id="rf_status"><option value="open" selected>باز</option><option value="draft">پیش‌نویس</option><option value="full">تکمیل ظرفیت</option><option value="closed">بسته</option><option value="completed">پایان‌یافته</option><option value="cancelled">لغوشده</option></select></label>
@@ -538,7 +542,7 @@ function row(cells){return '<tr>'+cells.map(x=>'<td>'+x+'</td>').join("")+'</tr>
 function showTab(id){if(id==="stories"&&isOwner)loadOwnerStoriesAdmin();if(id==="ai"){renderAiCenter();if(aiRefreshTimer)clearInterval(aiRefreshTimer);aiRefreshTimer=setInterval(()=>{if(!aiBackendBusy&&$("ai")&&!$("ai").classList.contains("hidden"))renderAiCenter();},5000);}else if(aiRefreshTimer){clearInterval(aiRefreshTimer);aiRefreshTimer=null;}document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("hidden",s.id!==id));document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="support")loadSupportQueue();if(id==="results"){loadResultsOverview();if(permissions["results.manage"])loadResultRooms().then(loadResultReviewQueue);}}
 function addNav(id){const b=document.createElement("button");b.type="button";b.dataset.tab=id;b.textContent=labels[id];b.onclick=()=>showTab(id);$("nav").appendChild(b);}
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error)throw error;return data||[];}
-let roomTournamentCache=[];
+let roomTournamentCache=[],roomCategoryCache=[];
 function localDateTime(value){
  if(!value)return "";
  const d=new Date(value);if(Number.isNaN(d.getTime()))return "";
@@ -692,8 +696,14 @@ async function uploadPendingRoomImage(){
  return url;
 }
 function fillRoomTournamentOptions(selected){
- $("rf_tournament_id").innerHTML=roomTournamentCache.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===selected?"selected":"")+'>'+esc(t.title)+'</option>').join("");
+ $("rf_tournament_id").innerHTML='<option value="">بدون مسابقه</option>'+roomTournamentCache.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===selected?"selected":"")+'>'+esc(t.title)+'</option>').join("");
 }
+function fillRoomCategoryOptions(selected){$("rf_custom_category_id").innerHTML='<option value="">بدون دسته‌بندی</option>'+roomCategoryCache.filter(x=>x.is_active).map(x=>'<option value="'+esc(x.id)+'" '+(x.id===selected?"selected":"")+'>'+esc(x.name)+'</option>').join("");}
+async function loadRoomCategories(){const {data,error}=await sb.from("room_categories").select("id,name,is_active,sort_order").order("sort_order").order("name");if(error)throw error;roomCategoryCache=data||[];fillRoomCategoryOptions($("rf_custom_category_id")?.value);const host=$("roomCategoriesManager");if(host)host.innerHTML=roomCategoryCache.map(x=>'<div class="row"><span>'+esc(x.name)+'</span><button type="button" data-edit-room-category="'+esc(x.id)+'">ویرایش</button><button type="button" data-delete-room-category="'+esc(x.id)+'">حذف</button></div>').join("")||'<p>دسته‌بندی‌ای وجود ندارد.</p>';}
+function updateRoomMatchTypeFields(){const kill=$("rf_match_type").value==="kill";$("rf_kill_reward_wrap").hidden=!kill;["rf_team_prize_first_wrap","rf_team_prize_second_wrap","rf_team_prize_third_wrap"].forEach(id=>$(id).hidden=kill);}
+$("rf_match_type").addEventListener("change",updateRoomMatchTypeFields);
+$("addRoomCategoryButton").onclick=async()=>{if(!isOwner)return toast("فقط مالک می‌تواند دسته‌بندی بسازد.");const name=$("newRoomCategoryName").value.trim();if(!name)return toast("نام دسته‌بندی را وارد کن.");const {data:u}=await sb.auth.getUser();const {error}=await sb.from("room_categories").insert({name,created_by:u.user?.id||null});if(error)return toast("ثبت نشد: "+error.message);$("newRoomCategoryName").value="";await loadRoomCategories();};
+$("roomCategoriesManager").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-room-category]"),del=e.target.closest("[data-delete-room-category]");if(!edit&&!del)return;if(!isOwner)return toast("فقط مالک می‌تواند مدیریت کند.");const id=edit?edit.dataset.editRoomCategory:del.dataset.deleteRoomCategory;const item=roomCategoryCache.find(x=>x.id===id);if(!item)return;if(edit){const name=prompt("نام دسته‌بندی:",item.name);if(name===null||!name.trim())return;const {error}=await sb.from("room_categories").update({name:name.trim()}).eq("id",id);if(error)return toast(error.message);}else{if(!confirm("دسته‌بندی حذف شود؟"))return;const {error}=await sb.from("room_categories").delete().eq("id",id);if(error)return toast(error.message);}await loadRoomCategories();await loadRooms();});
 async function loadRooms(){
  const [tournamentsResult,roomsResult]=await Promise.all([
   sb.from("tournaments").select("id,title").order("created_at",{ascending:false}),
@@ -703,16 +713,16 @@ async function loadRooms(){
  if(roomsResult.error)throw roomsResult.error;
  roomTournamentCache=tournamentsResult.data||[];
  const rooms=roomsResult.data||[];
- fillRoomTournamentOptions(rooms[0]?.tournament_id||roomTournamentCache[0]?.id);
+ fillRoomTournamentOptions(rooms[0]?.tournament_id||roomTournamentCache[0]?.id);try{await loadRoomCategories();}catch(e){console.warn(e);} $("roomCategoryAdmin").hidden=!isOwner;
  const canManage=permissions["rooms.manage"]===true;
  $("addRoomButton").hidden=!canManage;
  // Keep the inline room editor open while refreshing the room list.
  const rows=rooms.map(r=>{
   const t=roomTournamentCache.find(x=>x.id===r.tournament_id);
   const actions=canManage?'<button class="action-btn" data-edit-room="'+esc(r.id)+'">ویرایش</button> <button class="action-btn danger" data-delete-room="'+esc(r.id)+'">حذف</button>':"—";
-  return row([esc(r.title),esc(t?.title||"—"),esc(r.game_mode||"—"),esc(r.game_category||"uncategorized"),esc(r.price_category||"free"),esc(r.map||"—"),esc(r.max_teams||25)+" تیم",esc(r.team_size===2?"۲ نفره":"۴ نفره"),esc(r.entry_demo_points||0)+" ⭐", "اول "+esc(r.prize_demo_points||0)+" · دوم "+esc(r.prize_second_demo_points||0)+" · سوم "+esc(r.prize_third_demo_points||0),esc(r.status),esc(r.starts_at?new Date(r.starts_at).toLocaleString("fa-IR"):"—"),actions]);
+  return row([esc(r.title),esc(t?.title||"—"),esc(roomCategoryCache.find(x=>x.id===r.custom_category_id)?.name||"—"),esc(r.match_type==="kill"?"کیل‌محور":"تیمی"),esc(r.game_mode||"—"),esc(r.game_category||"uncategorized"),esc(r.price_category||"free"),esc(r.map||"—"),esc(r.max_teams||25)+" تیم",esc(r.team_size===2?"۲ نفره":"۴ نفره"),esc(r.entry_demo_points||0)+" ⭐", "اول "+esc(r.prize_demo_points||0)+" · دوم "+esc(r.prize_second_demo_points||0)+" · سوم "+esc(r.prize_third_demo_points||0),esc(r.status),esc(r.starts_at?new Date(r.starts_at).toLocaleString("fa-IR"):"—"),actions]);
  });
- $("roomsTable").innerHTML=rooms.length?table(["نام روم","مسابقه","حالت","دستهٔ بازی","دستهٔ قیمت","نقشه","جایگاه‌ها","اندازه تیم","ورودی هر نفر","جوایز رتبه‌ها","وضعیت","شروع","عملیات"],rows):'<div class="empty">هنوز رومی ساخته نشده است.</div>';
+ $("roomsTable").innerHTML=rooms.length?table(["نام روم","مسابقه","دسته اختصاصی","نوع روم","حالت","دستهٔ بازی","دستهٔ قیمت","نقشه","جایگاه‌ها","اندازه تیم","ورودی هر نفر","جوایز رتبه‌ها","وضعیت","شروع","عملیات"],rows):'<div class="empty">هنوز رومی ساخته نشده است.</div>';
 }
 async function loadSocialModeration(){
  const host=$("socialReportsTable");
@@ -1360,15 +1370,14 @@ $("socialReportsTable").addEventListener("click",async e=>{
 });
 $("addRoomButton").onclick=()=>{
  if(!permissions["rooms.manage"])return toast("مجوز مدیریت روم برای این حساب فعال نیست.");
- if(!roomTournamentCache.length)return toast("برای ساخت روم، ابتدا باید مسابقه‌ای ثبت شده باشد.");
- resetRoomForm();fillRoomTournamentOptions();$("roomForm").classList.remove("hidden");$("rf_title").focus();
+ resetRoomForm();fillRoomTournamentOptions();fillRoomCategoryOptions();$("roomForm").classList.remove("hidden");$("rf_title").focus();
 };
 $("cancelRoomButton").onclick=resetRoomForm;
 $("roomForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!permissions["rooms.manage"])return toast("مجوز مدیریت روم را نداری.");
  const id=$("rf_id").value;
  const payload={
-   tournament_id:$("rf_tournament_id").value,title:$("rf_title").value.trim(),
+   tournament_id:$("rf_tournament_id").value||null,custom_category_id:$("rf_custom_category_id").value||null,match_type:$("rf_match_type").value,kill_reward_per_kill:Math.max(0,Math.floor(Number($("rf_kill_reward_per_kill").value)||0)),title:$("rf_title").value.trim(),
   game_mode:$("rf_game_mode").value.trim()||null,game_category:$("rf_game_category").value||"uncategorized",price_category:$("rf_price_category").value||"free",map:$("rf_map").value.trim()||null,
   team_size:Number($("rf_team_size").value)===2?2:4,
   max_teams:Math.max(1,Math.min(25,Number($("rf_max_teams").value)||1)),
@@ -1384,7 +1393,7 @@ $("roomForm").addEventListener("submit",async e=>{
   room_effects_enabled:$("rf_room_effects_enabled").checked,
   rules:$("rf_rules").value.trim()
  };
- if(!payload.tournament_id)return toast("مسابقه مرتبط را انتخاب کن.");
+ 
  if(payload.entry_demo_points===0&&payload.price_category!=="free")return toast("برای ورودی صفر، دسته‌بندی «رایگان» را انتخاب کن.");
  if(payload.entry_demo_points>0&&payload.price_category==="free")return toast("برای ورودی امتیازی بیشتر از صفر، دسته «اقتصادی» یا «ویژه» را انتخاب کن.");
  $("saveRoomButton").disabled=true;
@@ -1443,7 +1452,7 @@ $("roomsTable").addEventListener("click",async e=>{
  if(edit&&permissions["rooms.manage"]){
   const {data,error}=await sb.from("tournament_rooms").select("*").eq("id",edit.dataset.editRoom).single();
   if(error||!data)return toast("اطلاعات روم دریافت نشد.");
-  $("rf_id").value=data.id;fillRoomTournamentOptions(data.tournament_id);$("rf_title").value=data.title||"";
+  $("rf_id").value=data.id;fillRoomTournamentOptions(data.tournament_id);fillRoomCategoryOptions(data.custom_category_id);$("rf_match_type").value=data.match_type||"team";$("rf_kill_reward_per_kill").value=data.kill_reward_per_kill??10;updateRoomMatchTypeFields();$("rf_title").value=data.title||"";
   $("rf_game_mode").value=data.game_mode||"";$("rf_game_category").value=data.game_category||"uncategorized";$("rf_price_category").value=data.price_category||"";$("rf_map").value=data.map||"";
   $("rf_max_teams").value=data.max_teams||25;$("rf_team_size").value=String(data.team_size===2?2:4);
   $("rf_capacity").value=data.capacity||((data.max_teams||25)*(data.team_size||4));
