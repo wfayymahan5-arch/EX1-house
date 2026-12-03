@@ -46,7 +46,7 @@ begin
     v_agent_id not in ('tester','security','daily','analytics')
     or (
       coalesce(p_title, '') || ' ' || coalesce(p_description, '')
-    ) ~* '(حذف|پاک.?کردن|مسدود|بن\\y|اخراج|کسر|افزایش موجودی|تغییر موجودی|واریز|برداشت|تغییر دیتابیس|انتشار|دیپلوی|استقرار|تغییر رمز|تغییر دسترسی)'
+    ) ~* '(stars?|ستاره|کیف.?پول|wallet|پاداش|جایزه|prize|reward|payment|credit|debit|پرداخت|واریز|برداشت|کسر موجودی|ثبت.?نام|registration|signup|مسابقه|tournament|room|روم|نتیجه|result|(^|[^[:alnum:]_])ban([^[:alnum:]_]|$)|moderation|مسدود|حذف کاربر|انتشار|deploy|دیپلوی|تغییر رمز|تغییر دسترسی|account|حساب کاربر|حذف|پاک.?کردن|بن|اخراج|کسر|افزایش موجودی|تغییر موجودی|تغییر دیتابیس|استقرار)'
   );
 
   insert into private.ai_tasks (
