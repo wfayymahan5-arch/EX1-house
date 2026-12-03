@@ -520,7 +520,7 @@ td{color:#e8e5f5}tr:hover td{background:rgba(139,92,246,.055)}
   <div><span class="ai-kicker">EX1 LEGEND / INTELLIGENCE</span><h2>مرکز فرماندهی هوش مصنوعی</h2><p>مدیریت مأموریت‌ها، هماهنگی ۹ عامل تخصصی و پایش وضعیت پروژه.</p></div>
   <div class="ai-live"><i></i><span>همگام‌سازی خودکار</span><small id="aiLastSync">در حال اتصال…</small></div>
  </div>
- <div class="ai-prototype">اتصال مدل زبانی Cloudflare در محیط آزمایشی قابل بررسی است. اجرای خودکار وظایف و عملیات تخصصی هنوز فعال نشده و هیچ تغییری در داده‌های کاربران با این تست انجام نمی‌شود.</div>
+ <div class="ai-prototype">اتصال Gemini برای دسته‌بندی درخواست‌ها فعال است. وظایف فقط‌خواندنیِ مجاز به Worker امن ارسال می‌شوند؛ سایر عملیات تخصصی و حساس برای بازبینی مالک نگه داشته می‌شوند.</div>
  <div class="ai-model-test-row"><button class="btn" type="button" id="aiModelTestButton">آزمایش اتصال واقعی مدل</button><span id="aiModelStatus" aria-live="polite">وضعیت اتصال هنوز آزمایش نشده است.</span></div>
  <div class="ai-shell">
   <div class="ai-metrics">
@@ -1627,15 +1627,6 @@ async function aiApi(action,payload={}){
  if(error)throw error;
  if(data&&data.error)throw new Error(data.error);
  return data||{};
-}
-async function aiClassify(title,description){
- const {data,error}=await sb.functions.invoke("ai-agent-orchestrator-preview",{
-  body:{action:"classify",title,description}
- });
- if(error)throw error;
- if(data&&data.error)throw new Error(data.error);
- if(!data||!data.agent_id)throw new Error("پاسخ دسته‌بندی مدل معتبر نیست.");
- return data;
 }
 async function aiTestModel(){
  const button=$("aiModelTestButton"),status=$("aiModelStatus");
