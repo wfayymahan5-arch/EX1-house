@@ -52,6 +52,30 @@ begin
      and worker_id is not null
      and (locked_at is null or locked_at < now() - interval '10 minutes');
 
+  -- Do not leave unsupported or sensitive tasks queued forever. Move them to
+  -- human review before claiming any task that may be sent to Gemini.
+  with deferred as (
+    update private.ai_tasks
+       set status = 'awaiting_approval',
+           final_report = 'این وظیفه خارج از محدوده اجرای خودکار امن است و برای بازبینی انسانی نگه داشته شد.',
+           completed_at = now(),
+           worker_id = null,
+           locked_at = null,
+           updated_at = now()
+     where status = 'queued'
+       and (
+         assigned_agent_id is null
+         or assigned_agent_id not in ('tester','security','daily','analytics')
+         or (title || ' ' || description) ~* '(stars?|ستاره|کیف.?پول|wallet|پاداش|جایزه|prize|reward|payment|credit|debit|پرداخت|واریز|برداشت|ثبت.?نام|registration|signup|مسابقه|tournament|room|روم|نتیجه|result|(^|[^[:alnum:]_])ban([^[:alnum:]_]|$)|moderation|مسدود|حذف کاربر|انتشار|deploy|دیپلوی|تغییر رمز|تغییر دسترسی|account|حساب کاربر)'
+       )
+     returning id, assigned_agent_id
+  )
+  insert into private.ai_task_events(task_id, agent_id, event_type, message_fa, details)
+  select id, assigned_agent_id, 'approval_requested',
+         'وظیفه خارج از محدوده اجرای خودکار امن است و برای بررسی مالک متوقف شد.',
+         jsonb_build_object('reason', 'outside_safe_worker_scope')
+    from deferred;
+
   select * into v_task
     from private.ai_tasks
    where status = 'queued'
