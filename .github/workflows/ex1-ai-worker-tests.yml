@@ -8,14 +8,19 @@ on:
       - feature/ex1-worker-main-port
     paths:
       - "supabase/functions/ex1-ai-worker/**"
+      - "supabase/functions/ai-agent-orchestrator/**"
       - "supabase/migrations/20261202213000_ex1_ai_worker_safe_v1.sql"
       - ".github/workflows/ex1-ai-worker-tests.yml"
   pull_request:
     paths:
       - "supabase/functions/ex1-ai-worker/**"
+      - "supabase/functions/ai-agent-orchestrator/**"
       - "supabase/migrations/20261202213000_ex1_ai_worker_safe_v1.sql"
+      - "supabase/migrations/20261204010000_ex1_ai_manager_dispatch_v1.sql"
       - ".github/workflows/ex1-ai-worker-tests.yml"
       - ".github/workflows/ex1-ai-worker-scheduler.yml"
+      - "supabase/functions/ai-agent-orchestrator/**"
+      - "supabase/migrations/20261204010000_ex1_ai_manager_dispatch_v1.sql"
 
 permissions:
   contents: read
@@ -30,6 +35,8 @@ jobs:
           deno-version: v2.x
       - name: Type-check worker entrypoint
         run: deno check supabase/functions/ex1-ai-worker/index.ts
+      - name: Type-check AI orchestrator
+        run: deno check supabase/functions/ai-agent-orchestrator/index.ts
       - name: Run worker policy tests
         run: deno test --allow-read --no-check supabase/functions/ex1-ai-worker/policy_test.ts supabase/functions/ex1-ai-worker/migration_test.ts
 
