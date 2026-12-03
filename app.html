@@ -548,6 +548,19 @@ body{color:var(--ex1-text)}
 #roomCards .room-tier-track{direction:rtl;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
 #roomCards .room-tier-track>.room-card{scroll-snap-align:start;flex:0 0 min(78vw,300px)}
 </style>
+<style id="ex1-room-strong-colors-v1">
+#roomCategoryFilter{display:flex;gap:10px;overflow-x:auto;padding:7px 2px 12px;scrollbar-width:none}
+#roomCategoryFilter::-webkit-scrollbar{display:none}
+#roomCategoryFilter [data-room-category]{flex:0 0 auto;min-height:44px;padding:10px 19px;border:1px solid #7652a9!important;border-radius:999px!important;color:#e8dcff!important;background:linear-gradient(145deg,#29203e,#151126)!important;box-shadow:inset 0 1px #ffffff18,0 5px 16px #0007!important;font-weight:800;transition:transform .18s,background .18s,box-shadow .18s}
+#roomCategoryFilter [data-room-category].active{color:#fff!important;border-color:#e0a4ff!important;background:linear-gradient(110deg,#a329f4 0%,#7137df 48%,#087fa5 100%)!important;box-shadow:0 0 0 2px #c084fc35,0 7px 22px #9635ef77,inset 0 1px #ffffff55!important;transform:translateY(-2px)}
+#roomCards .room-card.room-card-visual{border:1.5px solid #c18bff!important;background:linear-gradient(145deg,#30204b 0%,#17172d 55%,#102d3a 100%)!important;box-shadow:0 13px 28px #000b,0 0 0 1px #a855f733,0 0 23px #9b42e655!important}
+#roomCards .room-card-visual .room-card-content{background:linear-gradient(155deg,rgba(38,25,61,.96),rgba(12,24,39,.97))!important;border-top:1px solid #c18bff88!important}
+#roomCards .room-card-visual .room-card-glass{background:linear-gradient(110deg,#281b40ed,#102d3bed)!important;border:1px solid #9c68d877!important;box-shadow:inset 0 1px #ffffff18,0 5px 16px #0006!important}
+#roomCards .room-card-visual .room-card-heading h3,#roomCards .room-card-visual .room-card-prize strong{color:#fff!important;text-shadow:0 1px 9px #000b}
+#roomCards .room-card-visual .room-card-phase{border:1px solid #38d9bd99!important;background:#075e50cc!important;color:#c5fff2!important;box-shadow:0 0 14px #10b98133}
+#roomCards .room-tier-heading strong{color:#f3e7ff!important;text-shadow:0 0 14px #a855f766}
+#roomCards .room-tier-heading i{display:block;height:2px;margin-top:8px;background:linear-gradient(90deg,transparent,#a855f7,#22d3ee,transparent);box-shadow:0 0 12px #a855f788}
+</style>
 </head>
 <style id="ex1-full-project-soft-entry">
 @keyframes ex1PageSoftEnter{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
@@ -2015,7 +2028,19 @@ $("openNotifications").addEventListener("click",async()=>{
 });
 let roomCategoryCache=[];
 function roomCategory(category){return category==="all"?"all":String(category||"").replace(/^cat:/,"");}
-function renderRoomCategoryFilters(){const host=$("roomCategoryFilter");if(!host)return;host.innerHTML='<button class="'+((window.ex1ActiveRoomCategory||"all")==="all"?"active":"")+'" type="button" data-room-category="all">همه روم‌ها</button>'+roomCategoryCache.map(x=>'<button class="'+(window.ex1ActiveRoomCategory==="cat:"+x.id?"active":"")+'" type="button" data-room-category="cat:'+esc(x.id)+'">'+esc(x.name)+'</button>').join("");host.querySelectorAll("[data-room-category]").forEach(b=>b.onclick=()=>applyRoomCategory(b.dataset.roomCategory));}
+function renderRoomCategoryFilters(){
+ const host=$("roomCategoryFilter");if(!host)return;
+ const tabs=[["all","همه روم‌ها"],["battle_royale","بتل رویال"],["fight","فایت"],["multi","مولتی"]];
+ host.innerHTML=tabs.map(([key,label])=>'<button class="'+((window.ex1ActiveRoomCategory||"all")===key?"active":"")+'" type="button" data-room-category="'+key+'">'+label+'</button>').join("");
+ host.querySelectorAll("[data-room-category]").forEach(b=>b.onclick=()=>applyRoomCategory(b.dataset.roomCategory));
+}
+function roomGameCategory(room){
+ const raw=[room?.game_category,room?.game_mode,room?.map,room?.title].filter(Boolean).join(" ").toLocaleLowerCase();
+ if(/battle.?royale|بتل|br\b/.test(raw))return "battle_royale";
+ if(/fight|فایت|1v1|duel/.test(raw))return "fight";
+ if(/multi|مولتی|multiplayer|mp\b/.test(raw))return "multi";
+ return "other";
+}
 function roomImagePosition(room){const x=Math.max(0,Math.min(100,Number(room?.room_image_focus_x??50)));const y=Math.max(0,Math.min(100,Number(room?.room_image_focus_y??55)));return x+"% "+y+"%";}
 function formatRoomStart(value){if(!value)return "اعلام نشده";const d=new Date(value);if(Number.isNaN(d.getTime()))return "اعلام نشده";const now=new Date();const today=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();const time=d.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});return today?"امروز ساعت "+time:d.toLocaleDateString("fa-IR",{weekday:"long"})+" ساعت "+time;}
 function roomTier(room){
@@ -2037,8 +2062,8 @@ function applyRoomCategory(category){
  window.ex1ActiveRoomCategory=category;
  document.querySelectorAll("[data-room-category]").forEach(b=>b.classList.toggle("active",b.dataset.roomCategory===category));
  const q=($("roomSearch")?.value||"").trim().toLocaleLowerCase(),allRooms=window.ex1Rooms||[];
- const rooms=allRooms.filter(r=>(category==="all"||String(r.custom_category_id||"")===roomCategory(category))&&(!q||[r.title,r.map,r.game_mode].some(v=>String(v||"").toLocaleLowerCase().includes(q))));
- const selected=roomCategoryCache.find(x=>"cat:"+x.id===category);$("roomCategoryTitle").textContent=selected?selected.name:"همه روم‌ها";
+ const rooms=allRooms.filter(r=>(category==="all"||roomGameCategory(r)===category)&&(!q||[r.title,r.map,r.game_mode,r.game_category].some(v=>String(v||"").toLocaleLowerCase().includes(q))));
+ const selectedLabel=({all:"همه روم‌ها",battle_royale:"بتل رویال",fight:"فایت",multi:"مولتی"})[category]||"همه روم‌ها";$("roomCategoryTitle").textContent=selectedLabel;
  const labels=[...new Set(rooms.map(roomTier))].sort((x,y)=>x.localeCompare(y,"fa"));
  $("roomCards").innerHTML=rooms.length?labels.map(label=>{const items=rooms.filter(r=>roomTier(r)===label);return '<section class="room-tier-section" aria-label="روم‌های '+esc(label)+'"><div class="room-tier-heading"><strong>'+esc(label)+'</strong><small>'+items.length.toLocaleString("fa-IR")+' روم</small><i></i></div><div class="room-tier-track">'+items.map(roomCardMarkup).join("")+'</div></section>';}).join(""):'<div class="empty">فعلاً رومی در این دسته وجود ندارد.</div>';
  if($("roomCategoryEmpty"))$("roomCategoryEmpty").hidden=true;
