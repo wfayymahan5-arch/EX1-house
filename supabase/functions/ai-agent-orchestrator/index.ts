@@ -115,7 +115,7 @@ async function dispatchWorkerOnce() {
     console.error("worker_dispatch_not_configured");
     return;
   }
-  const endpoint = supabaseUrl.replace(/\\/$/, "") + "/functions/v1/ex1-ai-worker";
+  const endpoint = (supabaseUrl.endsWith("/") ? supabaseUrl.slice(0, -1) : supabaseUrl) + "/functions/v1/ex1-ai-worker";
   try {
     const response = await fetch(endpoint, {
       method: "POST",
