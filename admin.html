@@ -1640,13 +1640,12 @@ async function aiClassify(title,description){
 async function aiTestModel(){
  const button=$("aiModelTestButton"),status=$("aiModelStatus");
  if(!button||!status)return;
- button.disabled=true;status.textContent="در حال آزمایش اتصال امن به Cloudflare…";
+ button.disabled=true;status.textContent="در حال آزمایش اتصال واقعی Gemini…";
  try{
-  const {data,error}=await sb.functions.invoke("ai-agent-orchestrator-preview",{body:{action:"test"}});
-  if(error)throw error;
-  if(!data||!data.test_passed||!data.response_received)throw new Error(data?.error||"مدل پاسخ معتبر برنگرداند.");
-  status.textContent="اتصال واقعی برقرار شد · "+data.model+" · بدون ثبت وظیفه یا تغییر دیتابیس";
-  toast("اتصال مدل هوش مصنوعی با موفقیت آزمایش شد.");
+  const data=await aiApi("test");
+  if(!data.test_passed||!data.response_received)throw new Error(data.error||"مدل پاسخ معتبر برنگرداند.");
+  status.textContent="اتصال واقعی برقرار شد · "+data.model+" · Gemini";
+  toast("اتصال Gemini با موفقیت آزمایش شد.");
  }catch(err){
   status.textContent="آزمایش ناموفق بود: "+(err.message||"خطای اتصال");
  }finally{button.disabled=false;}
@@ -1680,8 +1679,8 @@ async function renderAiCenter(){
   $("aiApprovalList").innerHTML=pending.length?pending.map(a=>'<div class="ai-history-item"><strong>'+esc(a.summary_fa)+'</strong><br><span class="muted">نوع: '+esc(a.action_type)+' · '+esc(aiDate(a.requested_at))+'</span></div>').join(""):'<div class="ai-empty">درخواست تأیید معلقی وجود ندارد.</div>';
   $("aiHistoryList").innerHTML=events.length?events.map(e=>'<div class="ai-history-item"><strong>'+esc(e.message_fa||e.event_type)+'</strong><br><span class="muted">'+esc(names[e.agent_id]||e.agent_id||"مدیر مرکزی")+' · '+esc(aiDate(e.created_at))+'</span></div>').join(""):'<div class="ai-empty">هنوز رویدادی در تاریخچه ثبت نشده است.</div>';
   const queued=tasks.filter(t=>["queued","planning","running"].includes(t.status)).length;
-  $("aiManagerReport").innerHTML='<div class="ai-empty"><strong>گزارش وضعیت واقعی تیم</strong><br>کل وظایف: '+tasks.length.toLocaleString("fa-IR")+' · در صف یا برنامه‌ریزی: '+queued.toLocaleString("fa-IR")+' · نیازمند بازبینی: '+pending.length.toLocaleString("fa-IR")+' · تکمیل‌شده: '+completed.length.toLocaleString("fa-IR")+'<br><br>در محیط آزمایشی، درخواست‌های با مسئول «مدیر هوشمند» ابتدا برای دسته‌بندی به مدل Cloudflare ارسال می‌شوند. ثبت وظیفه از مسیر امن فعلی انجام می‌شود؛ اجرای خودکار عامل‌ها هنوز فعال نیست.</div>';
-  $("aiTaskMessage").textContent="اتصال دیتابیس فعال است · دسته‌بندی Cloudflare در زمان ثبت وظیفه (آزمایشی) · اجرای خودکار خاموش";
+  $("aiManagerReport").innerHTML='<div class="ai-empty"><strong>گزارش وضعیت واقعی تیم</strong><br>کل وظایف: '+tasks.length.toLocaleString("fa-IR")+' · در صف یا برنامه‌ریزی: '+queued.toLocaleString("fa-IR")+' · نیازمند بازبینی: '+pending.length.toLocaleString("fa-IR")+' · تکمیل‌شده: '+completed.length.toLocaleString("fa-IR")+'<br><br>دسته‌بندی درخواست‌ها با Gemini انجام می‌شود. وظایف مجاز به Worker امن ارسال می‌شوند و سایر وظایف تا پیاده‌سازی گردش‌کار تخصصی، برای بازبینی مالک متوقف می‌مانند.</div>';
+  $("aiTaskMessage").textContent="اتصال دیتابیس فعال است · دسته‌بندی Gemini · ارسال پس‌زمینه وظایف مجاز به Worker امن";
   if($("aiLastSync"))$("aiLastSync").textContent="آخرین همگام‌سازی: "+new Date().toLocaleTimeString("fa-IR");
  }catch(err){
   $("aiTaskMessage").textContent="اتصال به موتور وظایف برقرار نشد: "+(err.message||"خطای نامشخص");
@@ -1698,26 +1697,16 @@ $("aiTaskForm").addEventListener("submit",async e=>{
  const title=description.length>72?description.slice(0,69)+"…":description;
  const button=$("aiTaskForm").querySelector('button[type="submit"]');
  button.disabled=true;
- $("aiTaskMessage").textContent="در حال ثبت امن وظیفه در دیتابیس...";
+ $("aiTaskMessage").textContent="در حال دسته‌بندی با Gemini و ثبت امن وظیفه...";
  try{
-  let routedAgent=requested_agent_id;
-  let routeNote="عامل به‌صورت دستی توسط مالک انتخاب شد.";
-  if(requested_agent_id==="manager"){
-   try{
-    const routed=await aiClassify(title,description);
-    if(routed.agent_id){
-     routedAgent=routed.agent_id;
-     routeNote="مدل Cloudflare: "+(routed.reason_fa||routed.agent_id)+" · اطمینان "+Math.round((Number(routed.confidence)||0)*100)+"٪";
-    }
-   }catch(routeError){
-    routeNote="مدل در دسترس نبود؛ درخواست با مسیر مرکزی ثبت شد. "+(routeError.message||"");
-   }
-  }
-  const result=await aiApi("create",{title,description,priority,requested_agent_id:routedAgent});
-  result.message=(result.message||"وظیفه ثبت شد.")+"\n"+routeNote;
+  const result=await aiApi("create",{title,description,priority,requested_agent_id});
+  const routeNote=result.ai_classification?.reason_fa||"درخواست توسط مدیر مرکزی دسته‌بندی شد.";
+  const dispatchNote=result.worker_dispatch_queued
+   ?"Worker امن در پس‌زمینه برای پردازش وظیفه فراخوانی شد."
+   :"این وظیفه برای بازبینی مالک یا گردش‌کار تخصصی نگه داشته شد.";
   $("aiTaskDescription").value="";
-  $("aiTaskMessage").textContent=result.message||"وظیفه در دیتابیس ثبت شد.";
-  toast(result.approval_required?"وظیفه برای بازبینی مالک ثبت شد.":"وظیفه در صف دیتابیس ثبت شد.");
+  $("aiTaskMessage").textContent=[result.message||"وظیفه ثبت شد.",routeNote,dispatchNote].join("\\n");
+  toast(result.approval_required?"وظیفه برای بازبینی مالک ثبت شد.":result.worker_dispatch_queued?"وظیفه به Worker امن ارسال شد.":"وظیفه ثبت شد.");
   await renderAiCenter();
  }catch(err){
   $("aiTaskMessage").textContent="ثبت وظیفه انجام نشد: "+(err.message||"خطای نامشخص");
