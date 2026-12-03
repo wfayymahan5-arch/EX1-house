@@ -1,4 +1,6 @@
--- EX1 LEGEND: only the explicitly safe, read-only agent set may enter automatic execution.\n-- All other agents remain in owner review until their dedicated workflows are implemented and tested.\nCREATE OR REPLACE FUNCTION public.ai_agent_create_task_for_owner(p_user_id uuid, p_title text, p_description text, p_priority text DEFAULT 'normal'::text, p_requested_agent_id text DEFAULT 'manager'::text)
+-- EX1 LEGEND: only the explicitly safe, read-only agent set may enter automatic execution.
+-- All other agents remain in owner review until their dedicated workflows are implemented and tested.
+CREATE OR REPLACE FUNCTION public.ai_agent_create_task_for_owner(p_user_id uuid, p_title text, p_description text, p_priority text DEFAULT 'normal'::text, p_requested_agent_id text DEFAULT 'manager'::text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -100,4 +102,4 @@ begin
   );
 end;
 $function$
-;\n
+;
