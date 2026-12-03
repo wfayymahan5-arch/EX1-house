@@ -1667,7 +1667,7 @@ async function renderAiCenter(){
    const agent=names[t.assigned_agent_id]||EX1_AI_AGENTS.find(x=>x.id===t.assigned_agent_id)?.name||t.assigned_agent_id||"مدیر هوشمند";
    const report=t.final_report?'<details class="ai-report-details"><summary>📄 مشاهده گزارش واقعی عامل</summary><div class="ai-report-body">'+esc(t.final_report).replace(/\n/g,"<br>")+'</div></details>':(t.status==="completed"?'<div class="ai-report-missing">وظیفه تکمیل شده اما گزارش متنی در رکورد موجود نیست.</div>':""); return '<article class="ai-task"><div class="ai-task-head"><div><span class="ai-task-id">MISSION / '+esc(String(t.id||"").slice(0,8)||"EX1")+'</span><strong>'+esc(t.title)+'</strong></div><span class="ai-state">'+esc(label)+'</span></div><p>'+esc(t.description||"")+'</p><div class="ai-progress-head"><span>'+esc(phase)+'</span><b>'+progress.toLocaleString("fa-IR")+'٪</b></div><div class="ai-progress" role="progressbar" aria-label="پیشرفت وظیفه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+progress+'"><span style="width:'+progress+'%"></span></div><div class="ai-progress-meta"><span>عامل مسئول: '+esc(agent)+'</span><span>اولویت '+esc(aiPriorityFa[t.priority]||t.priority||"عادی")+'</span></div><div class="ai-progress-note">ثبت: '+esc(aiDate(t.created_at))+' · '+(progress===0?"هنوز پیشرفت اجرایی ثبت نشده است.":"پیشرفت ثبت‌شده در سامانه")+'</div>'+report+'</article>';
   }).join(""):'<div class="ai-empty">هنوز وظیفه‌ای در دیتابیس ثبت نشده است.</div>';
-  $("aiApprovalList").innerHTML=pending.length?pending.map(a=>{const task=tasks.find(t=>t.id===a.task_id)||{};const proposed=a.proposed_change&&typeof a.proposed_change==="object"?JSON.stringify(a.proposed_change,null,2):String(a.proposed_change||"—");return '<article class="ai-history-item ai-approval-card"><div class="ai-task-head"><strong>درخواست بازبینی مالک</strong><span class="ai-state">'+esc(a.status)+'</span></div><p><b>عنوان وظیفه:</b> '+esc(task.title||"وظیفه مرتبط پیدا نشد")+'</p><p><b>شرح درخواست:</b> '+esc(task.description||a.summary_fa||"—")+'</p><p><b>عامل مسئول:</b> '+esc(names[a.agent_id]||a.agent_id||"—")+' · <b>نوع:</b> '+esc(a.action_type||"—")+'</p><p>'+esc(a.summary_fa||"")+'</p><details><summary>جزئیات پیشنهادی برای بررسی</summary><pre>'+esc(proposed)+'</pre></details><div class="muted">ثبت درخواست: '+esc(aiDate(a.requested_at))+' · شناسه: '+esc(String(a.id||"").slice(0,8))+'</div><div class="ai-approval-warning">این مورد صرفاً برای بررسی انسانی متوقف شده است؛ تأیید آن در این نسخه هیچ عملیات خودکاری اجرا نمی‌کند.</div></article>';}).join(""):'<div class="ai-empty">درخواست تأیید معلقی وجود ندارد.</div>';
+  $("aiApprovalList").innerHTML=pending.length?pending.map(a=>{const task=tasks.find(t=>t.id===a.task_id)||{};const proposed=a.proposed_change&&typeof a.proposed_change==="object"?JSON.stringify(a.proposed_change,null,2):String(a.proposed_change||"—");return '<article class="ai-history-item ai-approval-card"><div class="ai-task-head"><strong>درخواست بازبینی مالک</strong><span class="ai-state">'+esc(a.status)+'</span></div><p><b>عنوان وظیفه:</b> '+esc(task.title||"وظیفه مرتبط پیدا نشد")+'</p><p><b>شرح درخواست:</b> '+esc(task.description||a.summary_fa||"—")+'</p><p><b>عامل مسئول:</b> '+esc(names[a.agent_id]||a.agent_id||"—")+' · <b>نوع:</b> '+esc(a.action_type||"—")+'</p><p>'+esc(a.summary_fa||"")+'</p><details><summary>جزئیات پیشنهادی برای بررسی</summary><pre>'+esc(proposed)+'</pre></details><div class="muted">ثبت درخواست: '+esc(aiDate(a.requested_at))+' · شناسه: '+esc(String(a.id||"").slice(0,8))+'</div><div class="ai-approval-warning">تأیید مالک فقط نتیجه بازبینی را ثبت می‌کند؛ اجرای عملیات حساس همچنان به گردش‌کار تخصصی و مجوز مستقل نیاز دارد.</div><div class="ai-approval-actions"><button type="button" class="btn primary" data-ai-approval-action="approved" data-approval-id="'+esc(a.id)+'">تأیید درخواست</button><button type="button" class="btn" data-ai-approval-action="rejected" data-approval-id="'+esc(a.id)+'">رد درخواست</button></div></article>';}).join(""):'<div class="ai-empty">درخواست تأیید معلقی وجود ندارد.</div>';
   $("aiHistoryList").innerHTML=events.length?events.map(e=>'<div class="ai-history-item"><strong>'+esc(e.message_fa||e.event_type)+'</strong><br><span class="muted">'+esc(names[e.agent_id]||e.agent_id||"مدیر مرکزی")+' · '+esc(aiDate(e.created_at))+'</span></div>').join(""):'<div class="ai-empty">هنوز رویدادی در تاریخچه ثبت نشده است.</div>';
   const queued=tasks.filter(t=>["queued","planning","running"].includes(t.status)).length;
   $("aiManagerReport").innerHTML='<div class="ai-empty"><strong>گزارش وضعیت واقعی تیم</strong><br>کل وظایف: '+tasks.length.toLocaleString("fa-IR")+' · در صف یا برنامه‌ریزی: '+queued.toLocaleString("fa-IR")+' · نیازمند بازبینی: '+pending.length.toLocaleString("fa-IR")+' · تکمیل‌شده: '+completed.length.toLocaleString("fa-IR")+'<br><br>دسته‌بندی درخواست‌ها با Gemini انجام می‌شود. وظایف مجاز به Worker امن ارسال می‌شوند و سایر وظایف تا پیاده‌سازی گردش‌کار تخصصی، برای بازبینی مالک متوقف می‌مانند.</div>';
@@ -1678,6 +1678,32 @@ async function renderAiCenter(){
   $("aiTaskList").innerHTML='<div class="ai-empty">اطلاعات از دیتابیس دریافت نشد. دوباره به‌روزرسانی کن.</div>';
  }finally{aiBackendBusy=false;}
 }
+$("aiApprovalList").addEventListener("click",async e=>{
+ const button=e.target.closest("[data-ai-approval-action]");
+ if(!button||button.disabled)return;
+ const decision=button.dataset.aiApprovalAction;
+ const approvalId=button.dataset.approvalId;
+ if(!approvalId||!["approved","rejected"].includes(decision))return;
+ let note="";
+ if(decision==="rejected"){
+  note=window.prompt("دلیل رد درخواست را بنویس:");
+  if(note===null)return;
+  note=note.trim();
+  if(!note){toast("برای رد درخواست، نوشتن دلیل الزامی است.");return;}
+ }else{
+  note=window.prompt("یادداشت مالک (اختیاری):")||"";
+ }
+ const card=button.closest(".ai-approval-card");
+ card?.querySelectorAll("button").forEach(b=>b.disabled=true);
+ try{
+  const result=await aiApi("review_approval",{approval_id:approvalId,decision,review_note:note});
+  toast(result.message_fa||"نتیجه بازبینی ثبت شد.");
+  await renderAiCenter();
+ }catch(err){
+  toast("ثبت بازبینی انجام نشد: "+(err.message||"خطای نامشخص"));
+  card?.querySelectorAll("button").forEach(b=>b.disabled=false);
+ }
+});
 $("aiModelTestButton").addEventListener("click",aiTestModel);
 $("aiTaskForm").addEventListener("submit",async e=>{
  e.preventDefault();
