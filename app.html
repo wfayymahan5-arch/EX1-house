@@ -1822,6 +1822,10 @@ $("profileForm").addEventListener("submit",async e=>{
  }catch(error){console.error("EX1 profile save:",error);toast(error?.message||"ذخیره پروفایل انجام نشد.");}
  finally{button.disabled=false;button.textContent="ذخیره تغییرات";}
 });
+async function ex1WasBlockedByTarget(targetUserId){
+ const {data,error}=await sb.rpc("ex1_is_follow_blocked_by_target",{p_target_user_id:targetUserId});
+ return !error&&data===true;
+}
 async function profilesFor(ids){
  const unique=[...new Set(ids.filter(Boolean))];if(!unique.length)return {};
  const {data,error}=await sb.rpc("ex1_public_player_directory",{p_user_ids:unique,p_search:null,p_limit:50});
@@ -1850,7 +1854,7 @@ async function loadExplore(){
  $("exploreUsers").querySelectorAll("[data-follow]").forEach(b=>b.onclick=async()=>{
   const target=b.dataset.follow,existing=edges.find(x=>x.follower_id===currentUser.id&&x.followed_id===target);
   if(existing){const {error}=await sb.from("user_follows").delete().eq("follower_id",currentUser.id).eq("followed_id",target);if(error){toast("لغو دنبال‌کردن انجام نشد.");return;}toast("دنبال‌کردن لغو شد.");}
-  else{const {error}=await sb.from("user_follows").insert({follower_id:currentUser.id,followed_id:target,status:"accepted"});if(error){toast("دنبال‌کردن انجام نشد.");return;}toast("بازیکن را مستقیم دنبال کردی.");}
+  else{const {error}=await sb.from("user_follows").insert({follower_id:currentUser.id,followed_id:target,status:"accepted"});if(error){const blocked=await ex1WasBlockedByTarget(target);toast(blocked?"این کاربر شما را مسدود کرده و امکان دنبال‌کردنش وجود ندارد.":"دنبال‌کردن انجام نشد.");return;}toast("بازیکن را مستقیم دنبال کردی.");}
   loadExplore();
  });
  $("exploreUsers").querySelectorAll("[data-block-user]").forEach(b=>b.onclick=async()=>{
@@ -2741,7 +2745,7 @@ async function openPublicPlayerProfile(userId){
   }
   followButton.disabled=true;
   const {error:insertError}=await sb.from("user_follows").insert({follower_id:currentUser.id,followed_id:userId,status:"accepted"});
-  if(insertError){toast("دنبال‌کردن انجام نشد.");followButton.disabled=false;return;}
+  if(insertError){const blocked=await ex1WasBlockedByTarget(userId);toast(blocked?"این کاربر شما را مسدود کرده و امکان دنبال‌کردنش وجود ندارد.":"دنبال‌کردن انجام نشد.");followButton.disabled=false;return;}
   followButton.textContent="دنبال می‌کنی";toast("بازیکن را مستقیم دنبال کردی.");
   $("publicPlayerProfileFollowers").textContent=ex1FaNumber(Number(data.followers||0)+1);
  };
