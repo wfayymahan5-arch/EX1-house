@@ -1777,12 +1777,12 @@ async function loadBlockedUsers(){
 }
 async function loadChatContacts(){
  if(!currentUser){$("chatContacts").innerHTML='<div class="empty">برای چت وارد حساب شو.</div>';return;}
- const {data,error}=await sb.from("user_follows").select("follower_id,followed_id,status").eq("status","accepted");
+ const {data,error}=await sb.from("user_follows").select("follower_id,followed_id,status").eq("follower_id",currentUser.id).eq("status","accepted");
  if(error){$("chatContacts").innerHTML='<div class="empty">فهرست ارتباط‌ها دریافت نشد.</div>';return;}
- const edges=data||[],mutual=edges.filter(a=>a.follower_id===currentUser.id&&edges.some(b=>b.follower_id===a.followed_id&&b.followed_id===currentUser.id)).map(x=>x.followed_id);
- const people=await profilesFor(mutual);
- const allowedContacts=mutual.filter(id=>!people[id]?.is_staff);
- $("chatContacts").innerHTML=allowedContacts.map(id=>'<button class="chat-contact" data-chat-user="'+esc(id)+'">'+avatarHTML(people[id])+'<strong>'+esc(people[id]?.display_name||"بازیکن")+'</strong></button>').join("")||'<div class="empty">برای شروع چت، باید دوطرفه همدیگر را دنبال کنید.</div>';
+ const edges=data||[],following=[...new Set(edges.map(x=>x.followed_id))];
+ const people=await profilesFor(following);
+ const allowedContacts=following.filter(id=>!people[id]?.is_staff);
+ $("chatContacts").innerHTML=allowedContacts.map(id=>'<button class="chat-contact" data-chat-user="'+esc(id)+'">'+avatarHTML(people[id])+'<strong>'+esc(people[id]?.display_name||"بازیکن")+'</strong></button>').join("")||'<div class="empty">برای شروع گفت‌وگو، ابتدا بازیکن موردنظر را دنبال کن.</div>';
  $("chatContacts").querySelectorAll("[data-chat-user]").forEach(b=>b.onclick=()=>openConversation(b.dataset.chatUser,people[b.dataset.chatUser]));
 }
 async function openConversation(otherId,person){
@@ -1805,7 +1805,7 @@ async function openConversation(otherId,person){
   $("chatTitle").textContent="گفت‌وگو با "+(person?.display_name||"بازیکن");
   $("chatText").disabled=false;$("chatSend").disabled=false;
   await loadMessages();
- }catch(err){toast("گفت‌وگو باز نشد؛ مطمئن شو دنبال‌کردن دوطرفه تأیید شده باشد.");}
+ }catch(err){toast("گفت‌وگو باز نشد؛ ابتدا بازیکن را دنبال کن و وضعیت مسدودسازی را بررسی کن.");}
 }
 async function loadMessages(){
  if(!activeConversation)return;
@@ -2627,9 +2627,8 @@ async function openPublicPlayerProfile(userId){
   followButton.textContent="دنبال می‌کنی";toast("بازیکن را مستقیم دنبال کردی.");
   $("publicPlayerProfileFollowers").textContent=ex1FaNumber(Number(data.followers||0)+1);
  };
- const {data:mutual}=await sb.from("user_follows").select("follower_id").eq("follower_id",userId).eq("followed_id",currentUser.id).eq("status","accepted").maybeSingle();
- messageButton.disabled=!(follow?.status==="accepted"&&!!mutual);
- messageButton.textContent=messageButton.disabled?"پیام پس از دنبال‌کردن دوطرفه":"ارسال پیام";
+ messageButton.disabled=follow?.status!=="accepted";
+ messageButton.textContent=messageButton.disabled?"برای پیام ابتدا بازیکن را دنبال کن":"ارسال پیام";
  messageButton.onclick=()=>window.ex1OpenChatFromProfile(userId,name);
  window.ex1PublicProfileReturn={page:document.querySelector(".page.active")?.id?.replace("page-","")||"home",tab:document.querySelector("[data-home-tab].active")?.dataset.homeTab||"explore"};
  switchPage("public-profile");
