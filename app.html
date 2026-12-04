@@ -1275,13 +1275,15 @@ async function showRoomDetail(room){
    let url=p.avatar_url||"";
    if(url&&url.indexOf("http")!==0)url=sb.storage.from("ex1-avatars").getPublicUrl(url).data.publicUrl;
    const avatar=url?'<img class="team-avatar team-avatar-image" data-avatar-fallback="'+initial+'" data-avatar-class="team-avatar" src="'+esc(url)+'" alt="'+esc(gameName)+'" title="'+esc(gameName)+'">' : '<span class="team-avatar" title="'+esc(gameName)+'">'+initial+'</span>';
-   return '<div class="team-player-card">'+avatar+'<small class="team-player-name" title="'+esc(gameName)+'">'+esc(gameName)+'</small></div>';
+   const profileButton=p.user_id?'<button type="button" class="team-player-name team-player-profile-link" data-room-player-profile="'+esc(p.user_id)+'" title="مشاهده پروفایل">'+esc(gameName)+'</button>':'<small class="team-player-name" title="'+esc(gameName)+'">'+esc(gameName)+'</small>';
+   return '<div class="team-player-card">'+avatar+profileButton+'</div>';
   }).join("");
   const isWaiting=row?.status==="waiting";
   const slotClass=isWaiting?"is-forming":row?"is-full":"is-open";
   return '<div class="team-slot '+slotClass+'"><span class="team-slot-watermark">'+slot+'</span><div class="team-slot-avatars">'+avatars+'</div><div class="team-slot-info"><strong>'+(isWaiting?"در حال تشکیل تیم":row?esc(row.team_name||"تیم ثبت‌شده"):"تیم آزاد")+'</strong><small>'+(row?players.length+" از "+teamSize+" بازیکن ثبت‌شده":"آماده ثبت‌نام")+'</small></div>'+(row&&!isWaiting?'<span class="team-slot-status">رزرو</span>':'<button type="button" data-room-slot="'+slot+'" '+((room.status!=="open"&&!isWaiting)?"disabled":"")+'>'+(isWaiting?"پیوستن":"انتخاب")+'</button>')+'</div>';
  }).join("");
  $("roomDetail").querySelectorAll("[data-room-slot]").forEach(b=>b.onclick=()=>openRoomJoin(room,Number(b.dataset.roomSlot)));
+ $("roomDetail").querySelectorAll("[data-room-player-profile]").forEach(b=>b.onclick=()=>openPublicPlayerProfile(b.dataset.roomPlayerProfile));
  await Promise.all([refreshSoloQueueStatus(room.id),refreshRoomAccess(room.id)]);
  if(currentUser)window.ex1RoomAccessTimer=setInterval(()=>{if(activeRoomDetail?.id===room.id&&!document.hidden)refreshRoomAccess(room.id).catch(()=>{});},10000);
  if(currentUser)scheduleRoomAccessRelease(room);
@@ -1694,7 +1696,8 @@ $("profileForm").addEventListener("submit",async e=>{
 });
 async function profilesFor(ids){
  const unique=[...new Set(ids.filter(Boolean))];if(!unique.length)return {};
- const {data}=await sb.from("profiles").select("id,display_name,username,avatar_url").in("id",unique);
+ const {data,error}=await sb.rpc("ex1_public_player_directory",{p_user_ids:unique,p_search:null,p_limit:50});
+ if(error)throw error;
  return Object.fromEntries((data||[]).map(x=>[x.id,x]));
 }
 $("searchUsers").onclick=loadExplore;
@@ -1702,18 +1705,19 @@ $("userSearch").addEventListener("keydown",e=>{if(e.key==="Enter")loadExplore();
 async function loadExplore(){
  if(!currentUser){$("exploreUsers").innerHTML='<div class="empty">برای اکسپلور وارد حساب شو.</div>';return;}
  let q=($("userSearch").value||"").trim();
- let req=sb.from("profiles").select("id,display_name,username,avatar_url,cover_url").neq("id",currentUser.id).limit(50);
- if(q)req=req.or("display_name.ilike.%"+q+"%,username.ilike.%"+q+"%");
- const [{data,error},follows]=await Promise.all([req,sb.from("user_follows").select("follower_id,followed_id,status")]);
+ const [{data,error},follows]=await Promise.all([
+  sb.rpc("ex1_public_player_directory",{p_user_ids:null,p_search:q||null,p_limit:50}),
+  sb.from("user_follows").select("follower_id,followed_id,status")
+ ]);
  if(error){$("exploreUsers").innerHTML='<div class="empty">جست‌وجو انجام نشد.</div>';return;}
  const edges=follows.data||[];
- const {data:roleBadges}=await sb.rpc("ex1_public_role_badges",{p_user_ids:(data||[]).map(p=>p.id)});
- const roleBadgeMap=new Map((roleBadges||[]).map(x=>[x.user_id,x.badge_type]));
- $("exploreUsers").innerHTML=(data||[]).map(p=>{
+ const roleBadgeMap=new Map((data||[]).filter(p=>p.badge_type).map(p=>[p.id,p.badge_type]));
+ $("exploreUsers").innerHTML=(data||[]).filter(p=>p.id!==currentUser.id).map(p=>{
   const mine=edges.find(x=>x.follower_id===currentUser.id&&x.followed_id===p.id);
   const label=mine?.status==="accepted"?"دنبال می‌کنی":mine?.status==="pending"?"درخواست ارسال شد":"دنبال‌کردن";
-  let cover=p.avatar_url||"";if(cover&&!/^https?:\/\//i.test(cover))cover=sb.storage.from("ex1-avatars").getPublicUrl(cover).data.publicUrl;const coverStyle=cover?' style="background-image:linear-gradient(90deg,rgba(20,15,32,.94),rgba(20,15,32,.78)),url(\''+esc(cover)+'\')"':"";return '<div class="user-row'+(cover?' has-profile-cover':'')+'"'+coverStyle+'>'+avatarHTML(p)+'<div class="user-info"><strong>'+esc(p.display_name||"بازیکن")+(roleBadgeMap.get(p.id)?' <span class="inline-role-badge '+roleBadgeMap.get(p.id)+'">'+(roleBadgeMap.get(p.id)==="owner"?"مالک":"مدیر")+'</span>':"")+'</strong><small>'+(p.username?"@"+esc(p.username):"بازیکن")+'</small></div><button class="btn secondary small" data-follow="'+esc(p.id)+'" '+(mine?"disabled":"")+'>'+label+'</button><button class="btn ghost small" data-block-user="'+esc(p.id)+'">مسدود</button><button class="btn ghost small" data-report-user="'+esc(p.id)+'">گزارش</button></div>';
+  let cover=p.avatar_url||"";if(cover&&!/^https?:\/\//i.test(cover))cover=sb.storage.from("ex1-avatars").getPublicUrl(cover).data.publicUrl;const coverStyle=cover?' style="background-image:linear-gradient(90deg,rgba(20,15,32,.94),rgba(20,15,32,.78)),url(\''+esc(cover)+'\')"':"";return '<div class="user-row'+(cover?' has-profile-cover':'')+'"'+coverStyle+'>'+avatarHTML(p)+'<div class="user-info"><strong>'+(roleBadgeMap.get(p.id)?esc(p.display_name||"بازیکن"):'<button type="button" class="user-profile-open" data-open-profile="'+esc(p.id)+'">'+esc(p.display_name||"بازیکن")+'</button>')+(roleBadgeMap.get(p.id)?' <span class="inline-role-badge '+roleBadgeMap.get(p.id)+'">'+(roleBadgeMap.get(p.id)==="owner"?"مالک":"مدیر")+'</span>':"")+'</strong><small>'+(p.username?"@"+esc(p.username):"بازیکن")+'</small></div><button class="btn secondary small" data-follow="'+esc(p.id)+'" '+(mine?"disabled":"")+'>'+label+'</button><button class="btn ghost small" data-block-user="'+esc(p.id)+'">مسدود</button><button class="btn ghost small" data-report-user="'+esc(p.id)+'">گزارش</button></div>';
  }).join("")||'<div class="empty">بازیکنی پیدا نشد.</div>';
+ $("exploreUsers").querySelectorAll("[data-open-profile]").forEach(b=>b.onclick=()=>openPublicPlayerProfile(b.dataset.openProfile));
  $("exploreUsers").querySelectorAll("[data-follow]").forEach(b=>b.onclick=async()=>{const {error}=await sb.from("user_follows").insert({follower_id:currentUser.id,followed_id:b.dataset.follow,status:"pending"});if(error){toast("درخواست دنبال‌کردن ارسال نشد.");return;}toast("درخواست دنبال‌کردن ارسال شد.");loadExplore();});
  $("exploreUsers").querySelectorAll("[data-block-user]").forEach(b=>b.onclick=async()=>{
   if(!confirm("این بازیکن مسدود شود؟ پیام‌رسانی و نمایش محتوای دوطرفه محدود می‌شود."))return;
@@ -2515,5 +2519,137 @@ body{color:var(--ex1-copy)}
 :is(.muted,.section-head p,.settings-card-heading small,.settings-toggle-row small){color:var(--ex1-copy-muted)}
 @media(prefers-reduced-motion:reduce){:is(.btn,.panel,.room-card,.tournament,.wallet-card,.bottom-nav button){transition:none!important}}
 </style>
+<div class="modal ex1-public-profile-modal" id="publicPlayerProfileModal" aria-hidden="true">
+ <div class="dialog ex1-public-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="publicPlayerProfileName">
+  <button type="button" class="ex1-public-profile-close" id="closePublicPlayerProfile" aria-label="بستن">×</button>
+  <div class="ex1-public-profile-cover" id="publicPlayerProfileCover"><div class="ex1-public-profile-avatar" id="publicPlayerProfileAvatar">EX</div></div>
+  <h2 id="publicPlayerProfileName">پروفایل بازیکن</h2><p class="muted" id="publicPlayerProfileHandle"></p>
+  <div class="ex1-public-profile-stats">
+   <div><strong id="publicPlayerProfileRank">—</strong><small>رتبه</small></div>
+   <div><strong id="publicPlayerProfileMatches">۰</strong><small>مسابقه</small></div>
+   <div><strong id="publicPlayerProfileKills">۰</strong><small>کیل</small></div>
+   <div><strong id="publicPlayerProfileFollowers">۰</strong><small>دنبال‌کننده</small></div>
+   <div><strong id="publicPlayerProfileFollowing">۰</strong><small>دنبال‌شونده</small></div>
+   <div><strong id="publicPlayerProfileWins">۰</strong><small>برد</small></div>
+  </div>
+  <p class="muted ex1-public-profile-extra" id="publicPlayerProfileExtra"></p>
+  <div class="ex1-public-profile-actions"><button class="btn secondary" type="button" id="publicPlayerFollow">دنبال‌کردن</button><button class="btn" type="button" id="publicPlayerMessage">پیام</button></div>
+ </div>
+</div>
+<style id="ex1-team-create-polish-v1">
+.team-create-wrap{position:relative;overflow:hidden;border:1px solid rgba(166,107,255,.34);border-radius:22px;background:linear-gradient(145deg,rgba(34,24,58,.96),rgba(12,18,34,.96));box-shadow:0 18px 42px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.08)}
+.team-create-wrap:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#39d8ee,#a66bff,#e56bfa,transparent);background-size:200% 100%;animation:ex1TeamGlow 5s linear infinite}
+.team-create-wrap h3{margin:3px 0 14px;font-size:17px}
+#createTeamForm{gap:13px!important}
+#createTeamForm .field{min-height:50px;padding:14px 15px;border-radius:15px!important;border:1px solid rgba(177,132,255,.25)!important;background:linear-gradient(130deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;color:#fff!important;transition:border-color .22s,box-shadow .22s,transform .22s,background .22s}
+#createTeamForm textarea.field{min-height:94px;line-height:1.9}
+#createTeamForm .field::placeholder{color:#a99fbd}
+#createTeamForm .field:focus{transform:translateY(-1px);border-color:#39d8ee!important;background:rgba(38,30,62,.95)!important;box-shadow:0 0 0 3px rgba(57,216,238,.1),0 0 22px rgba(166,107,255,.18)!important;outline:none}
+#createTeamForm button[type=submit]{min-height:49px;border-radius:15px;box-shadow:0 8px 24px rgba(139,92,246,.3);transition:transform .2s,filter .2s,box-shadow .2s}
+#createTeamForm button[type=submit]:not(:disabled):active{transform:scale(.98)}
+.user-profile-open{border:0;background:transparent;color:inherit;font:inherit;font-weight:900;padding:0;text-align:right;cursor:pointer}
+.user-profile-open:focus-visible,.team-player-profile-link:focus-visible{outline:2px solid #39d8ee;outline-offset:3px;border-radius:6px}
+.team-player-profile-link{border:0;background:transparent;padding:0;color:#e7d8f8;cursor:pointer;font:inherit}
+.ex1-public-profile-dialog{position:relative;max-height:88dvh;overflow:auto;text-align:center;padding:18px!important;border:1px solid rgba(177,132,255,.35);background:linear-gradient(145deg,#211a34,#101321)!important}
+.ex1-public-profile-close{position:absolute;z-index:3;top:10px;left:12px;width:36px;height:36px;border:1px solid #ffffff25;border-radius:50%;background:#090b18bb;color:white;font-size:24px}
+.ex1-public-profile-cover{height:118px;margin:-18px -18px 54px;border-radius:18px 18px 0 0;background:radial-gradient(circle at 50% 30%,#7d45bd,#1b1b35 70%);background-size:cover;background-position:center;position:relative}
+.ex1-public-profile-avatar{position:absolute;left:50%;bottom:-44px;transform:translateX(-50%);width:88px;height:88px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:4px solid #171326;background:#2c1e49;color:white;font-size:22px;font-weight:900;box-shadow:0 0 24px #a66bff55}
+.ex1-public-profile-avatar img{width:100%;height:100%;object-fit:cover}
+.ex1-public-profile-dialog h2{margin:0;font-size:19px}
+.ex1-public-profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0}
+.ex1-public-profile-stats>div{padding:12px 5px;border:1px solid rgba(177,132,255,.2);border-radius:13px;background:rgba(255,255,255,.045)}
+.ex1-public-profile-stats strong{display:block;font-size:17px;color:#fff}
+.ex1-public-profile-stats small{display:block;margin-top:5px;color:#aaa0bd;font-size:10px}
+.ex1-public-profile-extra{font-size:12px}
+.ex1-public-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+@keyframes ex1TeamGlow{to{background-position:200% 0}}
+@media(prefers-reduced-motion:reduce){.team-create-wrap:before{animation:none}#createTeamForm .field{transition:none}}
+</style>
+<script id="ex1-public-profile-backnav-v1">
+function ex1FaNumber(value){return Number(value||0).toLocaleString("fa-IR");}
+async function openPublicPlayerProfile(userId){
+ if(!currentUser){toast("برای مشاهده پروفایل بازیکنان ابتدا وارد حساب شو.");openAuth();return;}
+ const {data,error}=await sb.rpc("ex1_public_player_profile",{p_user_id:userId});
+ if(error||!data){toast("این حساب پروفایل عمومی ندارد یا دسترسی به آن محدود است.");return;}
+ const {data:follow,error:followError}=await sb.from("user_follows").select("status").eq("follower_id",currentUser.id).eq("followed_id",userId).maybeSingle();
+ if(followError)console.warn("EX1 profile follow status:",followError);
+ const name=data.display_name||data.game_name||"بازیکن";
+ $("publicPlayerProfileName").textContent=name;
+ $("publicPlayerProfileHandle").textContent=data.username?"@"+data.username:"بازیکن EX1 LEGEND";
+ $("publicPlayerProfileRank").textContent=data.rank?("#"+ex1FaNumber(data.rank)):"—";
+ $("publicPlayerProfileMatches").textContent=ex1FaNumber(data.matches);
+ $("publicPlayerProfileKills").textContent=ex1FaNumber(data.kills);
+ $("publicPlayerProfileFollowers").textContent=ex1FaNumber(data.followers);
+ $("publicPlayerProfileFollowing").textContent=ex1FaNumber(data.following);
+ $("publicPlayerProfileWins").textContent=ex1FaNumber(data.wins);
+ $("publicPlayerProfileExtra").textContent=ex1FaNumber(data.top_three)+" حضور در سه رتبه برتر · "+ex1FaNumber(data.points)+" امتیاز مسابقات";
+ const avatar=$("publicPlayerProfileAvatar");
+ let avatarUrl=data.avatar_url||"";
+ if(avatarUrl&&!/^https?:\/\//i.test(avatarUrl))avatarUrl=sb.storage.from("ex1-avatars").getPublicUrl(avatarUrl).data.publicUrl;
+ avatar.innerHTML=avatarUrl?'<img src="'+esc(avatarUrl)+'" alt="'+esc(name)+'">':esc(String(name).slice(0,1).toUpperCase()||"EX");
+ const cover=$("publicPlayerProfileCover");
+ let coverUrl=data.cover_url||"";
+ if(coverUrl&&!/^https?:\/\//i.test(coverUrl))coverUrl=sb.storage.from("ex1-avatars").getPublicUrl(coverUrl).data.publicUrl;
+ cover.style.backgroundImage=coverUrl?'linear-gradient(90deg,#090b18aa,#090b1866),url("'+esc(coverUrl)+'")':"radial-gradient(circle at 50% 30%,#7d45bd,#1b1b35 70%)";
+ const followButton=$("publicPlayerFollow"),messageButton=$("publicPlayerMessage");
+ followButton.disabled=!!follow;
+ followButton.textContent=follow?.status==="accepted"?"دنبال می‌کنی":follow?.status==="pending"?"درخواست ارسال شده":"دنبال‌کردن";
+ followButton.onclick=async()=>{
+  followButton.disabled=true;
+  const {error:insertError}=await sb.from("user_follows").insert({follower_id:currentUser.id,followed_id:userId,status:"pending"});
+  if(insertError){toast("درخواست دنبال‌کردن ارسال نشد.");followButton.disabled=false;return;}
+  followButton.textContent="درخواست ارسال شد";toast("درخواست دنبال‌کردن ارسال شد.");
+ };
+ const {data:mutual}=await sb.from("user_follows").select("follower_id").eq("follower_id",userId).eq("followed_id",currentUser.id).eq("status","accepted").maybeSingle();
+ messageButton.disabled=!(follow?.status==="accepted"&&!!mutual);
+ messageButton.textContent=messageButton.disabled?"پیام پس از دنبال‌کردن دوطرفه":"ارسال پیام";
+ messageButton.onclick=()=>{ $("publicPlayerProfileModal").classList.remove("show");$("publicPlayerProfileModal").setAttribute("aria-hidden","true");switchHome("messages");openConversation(userId,{id:userId,display_name:name}); };
+ $("publicPlayerProfileModal").classList.add("show");
+ $("publicPlayerProfileModal").setAttribute("aria-hidden","false");
+}
+$("closePublicPlayerProfile").addEventListener("click",()=>{$("publicPlayerProfileModal").classList.remove("show");$("publicPlayerProfileModal").setAttribute("aria-hidden","true");});
+$("publicPlayerProfileModal").addEventListener("click",e=>{if(e.target.id==="publicPlayerProfileModal"){$("publicPlayerProfileModal").classList.remove("show");$("publicPlayerProfileModal").setAttribute("aria-hidden","true");}});
+(function ex1InstallBackNavigation(){
+ const modalIgnore=new Set();let applyingPop=false;let roomIgnore=false;
+ const visibleModal=()=>[...document.querySelectorAll(".modal.show")].map(x=>x.id).filter(Boolean).at(-1)||null;
+ const pageNow=()=>document.querySelector(".page.active")?.id?.replace(/^page-/,"")||"home";
+ const homeTabNow=()=>document.querySelector("[data-home-tab].active")?.dataset.homeTab||"explore";
+ const roomNow=()=>pageNow()==="rooms"&&!$("roomDetail")?.hidden&&activeRoomDetail?String(activeRoomDetail.id):null;
+ const makeState=()=>({ex1:true,page:pageNow(),homeTab:homeTabNow(),modal:visibleModal(),roomId:roomNow()});
+ const push=()=>{if(!applyingPop)history.pushState(makeState(),"",location.href);};
+ history.replaceState(makeState(),"",location.href);
+ const originalSwitchPage=switchPage;
+ switchPage=function(page){if(!applyingPop)push();return originalSwitchPage(page);};
+ const originalShowRoomDetail=showRoomDetail;
+ showRoomDetail=async function(room){if(!applyingPop)push();window.ex1RoomCache=window.ex1RoomCache||new Map();window.ex1RoomCache.set(String(room.id),room);return originalShowRoomDetail(room);};
+ const observer=new MutationObserver(records=>{
+  for(const record of records){
+   if(record.type!=="attributes")continue;
+   const el=record.target;
+   if(el.classList?.contains("modal")){
+    const was=(record.oldValue||"").split(/\s+/).includes("show"),now=el.classList.contains("show");
+    if(!was&&now){if(!applyingPop&&history.state?.modal!==el.id)push();}
+    if(was&&!now){if(modalIgnore.has(el.id)){modalIgnore.delete(el.id);continue;}if(!applyingPop&&history.state?.modal===el.id)history.back();}
+   }
+   if(el.id==="roomDetail"&&record.attributeName==="hidden"){
+    const was=record.oldValue===null,now=el.hidden;
+    if(was&&now){if(roomIgnore){roomIgnore=false;continue;}if(!applyingPop&&history.state?.roomId)history.back();}
+   }
+  }
+ });
+ observer.observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:["class","hidden"]});
+ window.addEventListener("popstate",async event=>{
+  const state=event.state;if(!state?.ex1)return;applyingPop=true;
+  try{
+   for(const modal of document.querySelectorAll(".modal.show"))if(modal.id!==state.modal){modalIgnore.add(modal.id);modal.classList.remove("show");modal.setAttribute("aria-hidden","true");}
+   if(state.modal){const target=$(state.modal);if(target){target.classList.add("show");target.setAttribute("aria-hidden","false");}}
+   if(!state.roomId&&activeRoomDetail&&!$("roomDetail").hidden){roomIgnore=true;$("roomBackToList")?.click();}
+   else if(state.roomId&&(!activeRoomDetail||String(activeRoomDetail.id)!==String(state.roomId))){const cached=window.ex1RoomCache?.get(String(state.roomId));if(cached)await originalShowRoomDetail(cached);}
+   originalSwitchPage(state.page||"home");
+   if((state.page||"home")==="home")switchHome(state.homeTab||"explore");
+  }finally{applyingPop=false;}
+ });
+})();
+</script>
 </body>
 </html>
