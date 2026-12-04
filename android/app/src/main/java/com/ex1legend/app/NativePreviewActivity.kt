@@ -547,6 +547,9 @@ private fun NativePreviewRoot(isAdmin: Boolean) {
                 stories = stories,
                 selectedStory = selectedStory,
                 onOpenStory = { selectedStory = it },
+                onStepStory = { targetIndex ->
+                    selectedStory = stories.getOrNull(targetIndex)
+                },
                 onCloseStory = { selectedStory = null },
                 profile = profile,
                 explorePlayers = explorePlayers,
@@ -1197,6 +1200,7 @@ private fun PlayerPreviewPanel(
     stories: List<NativeOwnerStory>,
     selectedStory: NativeOwnerStory?,
     onOpenStory: (NativeOwnerStory) -> Unit,
+    onStepStory: (Int) -> Unit,
     onCloseStory: () -> Unit,
     profile: NativeProfile?,
     explorePlayers: List<NativePublicProfile>,
@@ -1437,7 +1441,14 @@ private fun PlayerPreviewPanel(
         }
     }
     if (selectedStory != null) {
-        OwnerStoryViewer(story = selectedStory, onDismiss = onCloseStory)
+        val storyIndex = stories.indexOfFirst { it.id == selectedStory.id }.coerceAtLeast(0)
+        OwnerStoryViewer(
+            story = selectedStory,
+            storyIndex = storyIndex,
+            storyCount = stories.size,
+            onStep = onStepStory,
+            onDismiss = onCloseStory
+        )
     }
 }
 
@@ -1446,6 +1457,7 @@ private fun OwnerStoryRail(
     stories: List<NativeOwnerStory>,
     onOpen: (NativeOwnerStory) -> Unit
 ) {
+    val first = stories.firstOrNull() ?: return
     Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)) {
         Text(
             "استوری EX1",
@@ -1458,49 +1470,59 @@ private fun OwnerStoryRail(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            stories.forEach { story ->
-                Column(
-                    Modifier.width(78.dp).clickable { onOpen(story) },
-                    horizontalAlignment = Alignment.CenterHorizontally
+            Column(
+                Modifier.width(78.dp).clickable { onOpen(first) },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    Modifier.size(70.dp).background(
+                        Brush.linearGradient(listOf(Color(0xFF9B4DE8), Color(0xFF20BFD0))),
+                        CircleShape
+                    ).padding(3.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        Modifier.size(70.dp).background(
-                            Brush.linearGradient(listOf(Color(0xFF9B4DE8), Color(0xFF20BFD0))),
-                            CircleShape
-                        ).padding(3.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    if (first.ownerAvatarUrl != null) {
                         AsyncImage(
-                            model = if (story.isVideo) null else story.signedUrl,
-                            contentDescription = "استوری EX1",
+                            model = first.ownerAvatarUrl,
+                            contentDescription = first.ownerName,
                             modifier = Modifier.fillMaxSize().clip(CircleShape).background(Color(0xFF17152A)),
                             contentScale = ContentScale.Crop
                         )
-                        if (story.isVideo) {
-                            Text("▶", color = Color.White, fontSize = 22.sp)
+                    } else {
+                        Box(
+                            Modifier.fillMaxSize().clip(CircleShape).background(Color(0xFF25213A)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(first.ownerName.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
                         }
                     }
-                    Text(
-                        story.caption.ifBlank { "EX1" },
-                        color = Color(0xFFD8D1E3),
-                        fontSize = 10.sp,
-                        maxLines = 1
-                    )
                 }
+                Text(
+                    first.ownerName,
+                    color = Color(0xFFD8D1E3),
+                    fontSize = 10.sp,
+                    maxLines = 1
+                )
             }
         }
     }
 }
 
 @Composable
-private fun OwnerStoryViewer(story: NativeOwnerStory, onDismiss: () -> Unit) {
+private fun OwnerStoryViewer(
+    story: NativeOwnerStory,
+    storyIndex: Int,
+    storyCount: Int,
+    onStep: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
     var videoView by remember(story.id) { mutableStateOf<VideoView?>(null) }
     DisposableEffect(story.id) {
         onDispose { videoView?.stopPlayback() }
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("استوری EX1") },
+        title = { Text("استوری " + story.ownerName) },
         text = {
             Column(
                 Modifier.fillMaxWidth(),
@@ -1514,8 +1536,11 @@ private fun OwnerStoryViewer(story: NativeOwnerStory, onDismiss: () -> Unit) {
                                 tag = story.id
                                 setVideoURI(Uri.parse(story.signedUrl))
                                 setOnPreparedListener { player ->
-                                    player.isLooping = true
+                                    player.isLooping = false
                                     start()
+                                }
+                                setOnCompletionListener {
+                                    if (storyCount > 1) onStep((storyIndex + 1) % storyCount)
                                 }
                             }
                         },
@@ -1524,8 +1549,11 @@ private fun OwnerStoryViewer(story: NativeOwnerStory, onDismiss: () -> Unit) {
                                 view.tag = story.id
                                 view.setVideoURI(Uri.parse(story.signedUrl))
                                 view.setOnPreparedListener { player ->
-                                    player.isLooping = true
+                                    player.isLooping = false
                                     view.start()
+                                }
+                                view.setOnCompletionListener {
+                                    if (storyCount > 1) onStep((storyIndex + 1) % storyCount)
                                 }
                             }
                         },
@@ -1544,7 +1572,15 @@ private fun OwnerStoryViewer(story: NativeOwnerStory, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("بستن") } }
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (storyCount > 1) {
+                    TextButton(onClick = { onStep((storyIndex - 1 + storyCount) % storyCount) }) { Text("قبلی") }
+                    TextButton(onClick = { onStep((storyIndex + 1) % storyCount) }) { Text("بعدی") }
+                }
+                TextButton(onClick = onDismiss) { Text("بستن") }
+            }
+        }
     )
 }
 

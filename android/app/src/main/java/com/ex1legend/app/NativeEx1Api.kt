@@ -29,10 +29,12 @@ data class NativeOwnerStory(
     val caption: String,
     val createdAt: String,
     val expiresAt: String,
-    val signedUrl: String
+    val signedUrl: String,
+    val ownerName: String,
+    val ownerAvatarUrl: String?
 ) {
     val isVideo: Boolean
-        get() = mediaPath.substringBefore("?").lowercase().let { it.endsWith(".mp4") || it.endsWith(".webm") || it.endsWith(".mov") }
+        get() = Regex("\\.(mp4|webm)$", RegexOption.IGNORE_CASE).containsMatchIn(mediaPath.substringBefore("?"))
 }
 
 data class NativeSession(
@@ -423,12 +425,34 @@ object NativeEx1Api {
             session
         ) as? JSONArray ?: JSONArray()
         if (rows.length() == 0) return@withContext emptyList()
+
+        // Mirror WebView: one owner bubble opens the ordered story sequence.
         val ownerId = rows.optJSONObject(0)?.optString("user_id").orEmpty()
         if (ownerId.isBlank()) return@withContext emptyList()
-        (0 until rows.length()).mapNotNull { index ->
-            val row = rows.optJSONObject(index) ?: return@mapNotNull null
-            val userId = row.optString("user_id")
-            if (userId != ownerId) return@mapNotNull null
+        val ownerRows = (0 until rows.length()).mapNotNull { rows.optJSONObject(it) }
+            .filter { it.optString("user_id") == ownerId }
+        val ownerProfileRows = request(
+            "GET",
+            "/rest/v1/profiles?select=display_name,username,avatar_url&id=eq.$ownerId&limit=1",
+            session
+        ) as? JSONArray ?: JSONArray()
+        val ownerProfile = ownerProfileRows.optJSONObject(0)
+        val ownerName = ownerProfile?.optString("display_name").orEmpty()
+            .ifBlank { ownerProfile?.optString("username").orEmpty() }
+            .ifBlank { "مالک EX1" }
+        val rawAvatar = ownerProfile?.optString("avatar_url").orEmpty()
+            .takeIf { it.isNotBlank() && it != "null" }
+        val ownerAvatarUrl = rawAvatar?.let { avatar ->
+            if (avatar.startsWith("https://") || avatar.startsWith("http://")) avatar
+            else {
+                val encoded = avatar.split("/").joinToString("/") {
+                    java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+                }
+                BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1/object/public/ex1-avatars/$encoded"
+            }
+        }
+
+        ownerRows.mapNotNull { row ->
             val mediaPath = row.optString("media_path")
             if (mediaPath.isBlank()) return@mapNotNull null
             runCatching {
@@ -444,18 +468,20 @@ object NativeEx1Api {
                 val signedPath = signed.optString("signedURL")
                 if (signedPath.isBlank()) throw IllegalStateException("لینک امن استوری خالی است.")
                 val fullUrl = when {
-                    signedPath.startsWith("https://") -> signedPath
+                    signedPath.startsWith("https://") || signedPath.startsWith("http://") -> signedPath
                     signedPath.startsWith("/") -> BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1" + signedPath
                     else -> BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1/" + signedPath
                 }
                 NativeOwnerStory(
                     id = row.optString("id"),
-                    userId = userId,
+                    userId = ownerId,
                     mediaPath = mediaPath,
                     caption = row.optString("caption"),
                     createdAt = row.optString("created_at"),
                     expiresAt = row.optString("expires_at"),
-                    signedUrl = fullUrl
+                    signedUrl = fullUrl,
+                    ownerName = ownerName,
+                    ownerAvatarUrl = ownerAvatarUrl
                 )
             }.getOrNull()
         }
