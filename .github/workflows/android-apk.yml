@@ -12,7 +12,7 @@ on:
           - stable
         default: preview
       base_url:
-        description: "Optional Vercel URL; defaults to the matching preview/stable deployment"
+        description: "Optional Vercel URL; defaults to the current main WebView deployment"
         required: false
         type: string
         default: ""
@@ -60,7 +60,7 @@ jobs:
           BASE_URL="${{ github.event.inputs.base_url }}"
           if [ -z "$BASE_URL" ]; then
             if [ "$CHANNEL" = "preview" ]; then
-              BASE_URL="https://ex1-house-git-feature-android-shell-cur-9b2fe8-wfayymahan5-arch.vercel.app"
+              BASE_URL="https://ex1-house.vercel.app"
             else
               BASE_URL="https://ex1-house.vercel.app"
             fi
