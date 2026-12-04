@@ -650,7 +650,15 @@ body{color:var(--ex1-text)}
  <div class="profile-tabs"><button class="active" type="button" data-profile-tab="matches" aria-controls="profileMatches">مسابقات من</button><button type="button" data-profile-tab="team" aria-controls="profileTeam">تیم من</button></div><section id="profileMatches"><div class="section-head"><div><h2>روم‌های من و جوایز</h2><p>سوابق ثبت‌نام و جوایز نمایشی</p></div></div><div id="myMatches" class="user-list"><div class="empty">برای مشاهده سوابق وارد حساب شو.</div></div></section><section id="profileTeam" hidden><div class="section-head"><div><h2>تیم من</h2><p>مدیریت اعضا، دعوت بازیکن و تنظیمات تیم</p></div></div><div id="myTeam" class="user-list"></div><div id="createTeamWrap" class="panel team-create-wrap" hidden><h3>ساخت تیم جدید</h3><form id="createTeamForm"><input id="newTeamName" class="field" maxlength="40" placeholder="نام تیم" required><input id="newTeamTag" class="field" maxlength="8" placeholder="تگ کوتاه تیم (اختیاری)"><textarea id="newTeamDescription" class="field" maxlength="240" rows="2" placeholder="توضیح کوتاه درباره تیم (اختیاری)"></textarea><button class="btn" type="submit">ساخت تیم</button></form></div><div id="teamSettingsPanel" class="panel" hidden><h3>تنظیمات تیم</h3><form id="teamSettingsForm"><label>نام تیم<input id="teamSettingsName" class="field" maxlength="40" required></label><label>تگ تیم<input id="teamSettingsTag" class="field" maxlength="8"></label><label>توضیحات<textarea id="teamSettingsDescription" class="field" maxlength="240" rows="3"></textarea></label><button class="btn" type="submit">ذخیره تنظیمات تیم</button></form><label>لوگوی تیم<input id="teamLogoFile" class="field" type="file" accept="image/jpeg,image/png,image/webp" disabled></label><button class="btn secondary" id="uploadTeamLogo" type="button" disabled>بارگذاری لوگو موقتاً غیرفعال است</button><p class="muted">بارگذاری تصویر تا تکمیل مسیر بررسی خصوصی و تأیید مالک موقتاً متوقف شده است.</p><p id="teamSettingsMessage" class="muted"></p><hr><h3>دعوت بازیکن</h3><form id="teamInviteForm"><input id="teamInviteUsername" class="field" maxlength="24" placeholder="نام کاربری بازیکن" required><button class="btn" type="submit">ارسال دعوت</button></form><div id="teamSentInvites" class="user-list"></div></div><div id="incomingTeamInvites" class="user-list"></div></section>
  <div class="section-head"><div><h2>درخواست‌های دنبال‌کردن</h2><p>درخواست‌هایی که منتظر تأیید تو هستند</p></div></div><div id="followRequests" class="user-list"><div class="empty">درخواستی وجود ندارد.</div></div>
 </section>
-<section class="page" id="page-rooms">
+<section class="page ex1-public-profile-page" id="page-public-profile">
+ <div class="ex1-public-profile-page-head"><button type="button" class="btn ghost small" id="publicProfileBack">‹ بازگشت</button><span>پروفایل بازیکن</span></div>
+ <div class="profile-cover ex1-public-profile-cover-page" id="publicPlayerProfileCover"><div class="profile-big ex1-public-profile-avatar-page" id="publicPlayerProfileAvatar">EX</div><h1 id="publicPlayerProfileName">بازیکن</h1><div id="publicPlayerProfileHandle" class="profile-handle">PLAYER</div><p>پروفایل بازیکن و فعالیت‌های جامعه</p></div>
+ <div class="profile-stats"><div><strong id="publicPlayerProfileFollowers">۰</strong><small>دنبال‌کننده</small></div><div><strong id="publicPlayerProfileFollowing">۰</strong><small>دنبال‌شونده</small></div></div>
+ <div class="ex1-profile-rank" id="publicPlayerProfileRankBadge"></div>
+ <div class="profile-performance-grid"><div><strong id="publicPlayerProfileMatches">۰</strong><small>مسابقات ثبت‌شده</small></div><div><strong id="publicPlayerProfileWins">۰</strong><small>برد</small></div><div><strong id="publicPlayerProfileTopThree">۰</strong><small>رتبه‌های برتر</small></div><div><strong id="publicPlayerProfileKills">۰</strong><small>مجموع کیل</small></div></div>
+ <div class="panel ex1-public-profile-summary"><p id="publicPlayerProfileExtra">آمار مسابقات ثبت‌شده در EX1 LEGEND</p></div>
+ <div class="ex1-public-profile-actions"><button class="btn" type="button" id="publicPlayerFollow">دنبال‌کردن</button><button class="btn secondary" type="button" id="publicPlayerMessage">پیام</button></div>
+</section><section class="page" id="page-rooms">
  <section class="ex1-my-rooms" id="ex1MyRoomsSection"><div class="ex1-my-rooms-head"><div><strong>روم‌های شما</strong><small>مسابقه‌هایی که در آن‌ها ثبت‌نام کرده‌ای</small></div><span>◷</span></div><div class="ex1-my-rooms-track" id="ex1MyRoomsTrack"><div class="ex1-my-rooms-empty">در حال دریافت روم‌های ثبت‌نام‌شده...</div></div></section>
  <div class="tournament-filter" id="roomCategoryFilter"><button class="active" type="button" data-room-category="all">همه روم‌ها</button></div><div class="section-head"><div><h2 id="roomCategoryTitle">روم‌های پیشنهادی</h2><p>یک روم را انتخاب کن تا جزئیاتش را ببینی.</p></div></div><label class="searchbar"><input id="roomSearch" class="field" type="search" maxlength="80" placeholder="جست‌وجوی نام روم، نقشه یا حالت بازی..."></label>
  <div id="roomCards" class="room-grid"><div class="empty">در حال دریافت روم‌ها...</div></div><div id="roomNoData" class="panel room-empty-state" hidden><strong>هنوز رومی برای ثبت‌نام فعال نشده</strong><p>به‌محض اضافه شدن روم جدید، برای شما در این قسمت نمایش داده می‌شود.</p></div><div id="roomCategoryEmpty" class="empty" hidden>فعلاً رومی در این دسته وجود ندارد.</div><section id="roomDetail" class="panel room-detail" hidden></section>
@@ -1714,12 +1722,17 @@ async function loadExplore(){
  const roleBadgeMap=new Map((data||[]).filter(p=>p.badge_type).map(p=>[p.id,p.badge_type]));
  $("exploreUsers").innerHTML=(data||[]).filter(p=>p.id!==currentUser.id).map(p=>{
   const mine=edges.find(x=>x.follower_id===currentUser.id&&x.followed_id===p.id);
-  const label=mine?.status==="accepted"?"دنبال می‌کنی":mine?.status==="pending"?"درخواست ارسال شد":"دنبال‌کردن";
+  const label=mine?"دنبال می‌کنی":"دنبال‌کردن";
   let cover=p.avatar_url||"";if(cover&&!/^https?:\/\//i.test(cover))cover=sb.storage.from("ex1-avatars").getPublicUrl(cover).data.publicUrl;const coverStyle=cover?' style="background-image:linear-gradient(90deg,rgba(20,15,32,.94),rgba(20,15,32,.78)),url(\''+esc(cover)+'\')"':"";return '<div class="user-row'+(cover?' has-profile-cover':'')+'"'+(roleBadgeMap.get(p.id)?'':' data-profile-card="'+esc(p.id)+'"')+coverStyle+'>'+avatarHTML(p)+'<div class="user-info"><strong>'+(roleBadgeMap.get(p.id)?esc(p.display_name||"بازیکن"):'<button type="button" class="user-profile-open" data-open-profile="'+esc(p.id)+'">'+esc(p.display_name||"بازیکن")+'</button>')+(roleBadgeMap.get(p.id)?' <span class="inline-role-badge '+roleBadgeMap.get(p.id)+'">'+(roleBadgeMap.get(p.id)==="owner"?"مالک":"مدیر")+'</span>':"")+'</strong><small>'+(p.username?"@"+esc(p.username):"بازیکن")+'</small></div><button class="btn secondary small" data-follow="'+esc(p.id)+'" '+(mine?"disabled":"")+'>'+label+'</button><button class="btn ghost small" data-block-user="'+esc(p.id)+'">مسدود</button><button class="btn ghost small" data-report-user="'+esc(p.id)+'">گزارش</button></div>';
  }).join("")||'<div class="empty">بازیکنی پیدا نشد.</div>';
  $("exploreUsers").querySelectorAll("[data-profile-card]").forEach(row=>row.addEventListener("click",e=>{if(e.target.closest("button"))return;openPublicPlayerProfile(row.dataset.profileCard);}));
  $("exploreUsers").querySelectorAll("[data-open-profile]").forEach(b=>b.onclick=()=>openPublicPlayerProfile(b.dataset.openProfile));
- $("exploreUsers").querySelectorAll("[data-follow]").forEach(b=>b.onclick=async()=>{const {error}=await sb.from("user_follows").insert({follower_id:currentUser.id,followed_id:b.dataset.follow,status:"pending"});if(error){toast("درخواست دنبال‌کردن ارسال نشد.");return;}toast("درخواست دنبال‌کردن ارسال شد.");loadExplore();});
+ $("exploreUsers").querySelectorAll("[data-follow]").forEach(b=>b.onclick=async()=>{
+  const target=b.dataset.follow,existing=edges.find(x=>x.follower_id===currentUser.id&&x.followed_id===target);
+  if(existing){const {error}=await sb.from("user_follows").delete().eq("follower_id",currentUser.id).eq("followed_id",target);if(error){toast("لغو دنبال‌کردن انجام نشد.");return;}toast("دنبال‌کردن لغو شد.");}
+  else{const {error}=await sb.from("user_follows").insert({follower_id:currentUser.id,followed_id:target,status:"accepted"});if(error){toast("دنبال‌کردن انجام نشد.");return;}toast("بازیکن را مستقیم دنبال کردی.");}
+  loadExplore();
+ });
  $("exploreUsers").querySelectorAll("[data-block-user]").forEach(b=>b.onclick=async()=>{
   if(!confirm("این بازیکن مسدود شود؟ پیام‌رسانی و نمایش محتوای دوطرفه محدود می‌شود."))return;
   const target=b.dataset.blockUser;
@@ -2578,13 +2591,14 @@ async function openPublicPlayerProfile(userId){
  const name=data.display_name||data.game_name||"بازیکن";
  $("publicPlayerProfileName").textContent=name;
  $("publicPlayerProfileHandle").textContent=data.username?"@"+data.username:"بازیکن EX1 LEGEND";
- $("publicPlayerProfileRank").textContent=data.rank?("#"+ex1FaNumber(data.rank)):"—";
+ $("publicPlayerProfileRankBadge").textContent=data.rank?"رتبه کلی بازیکن: #"+ex1FaNumber(data.rank):"هنوز رتبه‌ای ثبت نشده";
  $("publicPlayerProfileMatches").textContent=ex1FaNumber(data.matches);
  $("publicPlayerProfileKills").textContent=ex1FaNumber(data.kills);
  $("publicPlayerProfileFollowers").textContent=ex1FaNumber(data.followers);
  $("publicPlayerProfileFollowing").textContent=ex1FaNumber(data.following);
  $("publicPlayerProfileWins").textContent=ex1FaNumber(data.wins);
- $("publicPlayerProfileExtra").textContent=ex1FaNumber(data.top_three)+" حضور در سه رتبه برتر · "+ex1FaNumber(data.points)+" امتیاز مسابقات";
+ $("publicPlayerProfileTopThree").textContent=ex1FaNumber(data.top_three);
+ $("publicPlayerProfileExtra").textContent=ex1FaNumber(data.points)+" امتیاز ثبت‌شده در مسابقات";
  const avatar=$("publicPlayerProfileAvatar");
  let avatarUrl=data.avatar_url||"";
  if(avatarUrl&&!/^https?:\/\//i.test(avatarUrl))avatarUrl=sb.storage.from("ex1-avatars").getPublicUrl(avatarUrl).data.publicUrl;
@@ -2595,22 +2609,27 @@ async function openPublicPlayerProfile(userId){
  cover.style.backgroundImage=coverUrl?'linear-gradient(90deg,#090b18aa,#090b1866),url("'+esc(coverUrl)+'")':"radial-gradient(circle at 50% 30%,#7d45bd,#1b1b35 70%)";
  const followButton=$("publicPlayerFollow"),messageButton=$("publicPlayerMessage");
  followButton.disabled=!!follow;
- followButton.textContent=follow?.status==="accepted"?"دنبال می‌کنی":follow?.status==="pending"?"درخواست ارسال شده":"دنبال‌کردن";
+ followButton.textContent=follow?"دنبال می‌کنی":"دنبال‌کردن";
  followButton.onclick=async()=>{
+  if(follow){
+   const {error:removeError}=await sb.from("user_follows").delete().eq("follower_id",currentUser.id).eq("followed_id",userId);
+   if(removeError){toast("لغو دنبال‌کردن انجام نشد.");return;}
+   followButton.textContent="دنبال‌کردن";followButton.disabled=false;toast("دنبال‌کردن لغو شد.");return;
+  }
   followButton.disabled=true;
-  const {error:insertError}=await sb.from("user_follows").insert({follower_id:currentUser.id,followed_id:userId,status:"pending"});
-  if(insertError){toast("درخواست دنبال‌کردن ارسال نشد.");followButton.disabled=false;return;}
-  followButton.textContent="درخواست ارسال شد";toast("درخواست دنبال‌کردن ارسال شد.");
+  const {error:insertError}=await sb.from("user_follows").insert({follower_id:currentUser.id,followed_id:userId,status:"accepted"});
+  if(insertError){toast("دنبال‌کردن انجام نشد.");followButton.disabled=false;return;}
+  followButton.textContent="دنبال می‌کنی";toast("بازیکن را مستقیم دنبال کردی.");
+  $("publicPlayerProfileFollowers").textContent=ex1FaNumber(Number(data.followers||0)+1);
  };
  const {data:mutual}=await sb.from("user_follows").select("follower_id").eq("follower_id",userId).eq("followed_id",currentUser.id).eq("status","accepted").maybeSingle();
  messageButton.disabled=!(follow?.status==="accepted"&&!!mutual);
  messageButton.textContent=messageButton.disabled?"پیام پس از دنبال‌کردن دوطرفه":"ارسال پیام";
  messageButton.onclick=()=>window.ex1OpenChatFromProfile(userId,name);
- $("publicPlayerProfileModal").classList.add("show");
- $("publicPlayerProfileModal").setAttribute("aria-hidden","false");
+ window.ex1PublicProfileReturn=window.ex1PublicProfileReturn||{page:document.querySelector(".page.active")?.id?.replace("page-","")||"home",tab:document.querySelector("[data-home-tab].active")?.dataset.homeTab||"explore"};
+ switchPage("public-profile");
 }
-$("closePublicPlayerProfile").addEventListener("click",()=>{$("publicPlayerProfileModal").classList.remove("show");$("publicPlayerProfileModal").setAttribute("aria-hidden","true");});
-$("publicPlayerProfileModal").addEventListener("click",e=>{if(e.target.id==="publicPlayerProfileModal"){$("publicPlayerProfileModal").classList.remove("show");$("publicPlayerProfileModal").setAttribute("aria-hidden","true");}});
+$("publicProfileBack").addEventListener("click",()=>{const back=window.ex1PublicProfileReturn||{page:"home",tab:"explore"};switchPage(back.page||"home");if(back.page==="home")switchHome(back.tab||"explore");});
 (function ex1InstallBackNavigation(){
  const modalIgnore=new Set();let applyingPop=false;let roomIgnore=false;
  const visibleModal=()=>[...document.querySelectorAll(".modal.show")].map(x=>x.id).filter(Boolean).at(-1)||null;
@@ -2680,5 +2699,27 @@ $("publicPlayerProfileModal").addEventListener("click",e=>{if(e.target.id==="pub
  });
 })();
 </script>
-</body>
+<style id="ex1-profile-question-polish-v2">
+.ex1-public-profile-page{padding-bottom:30px}
+.ex1-public-profile-page-head{display:flex;align-items:center;gap:14px;padding:8px 0 16px;color:#d9c8ff;font-weight:800}
+.ex1-public-profile-cover-page{position:relative;min-height:220px;border-radius:22px;overflow:hidden;padding:70px 16px 18px;text-align:center;background-position:center!important;background-size:cover!important;box-shadow:0 16px 36px #0007}
+.ex1-public-profile-avatar-page{position:relative;margin:0 auto 10px;width:86px;height:86px;border:3px solid #d6b7ff;box-shadow:0 0 0 5px #a76bff22,0 0 30px #a76bff88;overflow:hidden}
+.ex1-public-profile-avatar-page img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.ex1-public-profile-cover-page h1{font-size:21px;margin:6px 0}
+.ex1-public-profile-summary{margin:14px 0;padding:15px;text-align:center;color:#d4c7e9}
+.ex1-public-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.ex1-public-profile-actions .btn{min-height:48px;border-radius:15px}
+.support-faq-category,.support-faq-question{position:relative;overflow:hidden;border:1px solid #a87aff55!important;background:linear-gradient(135deg,#261a43,#171d35 65%,#102b3b)!important;color:#f5edff!important;border-radius:16px!important;box-shadow:0 8px 22px #0004,inset 0 1px #ffffff18;transition:transform .2s,border-color .2s,box-shadow .2s,filter .2s}
+.support-faq-category{min-height:68px;padding:13px!important}
+.support-faq-category:before,.support-faq-question:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#47d8ed,#a66bff,#f27de4);opacity:.9}
+.support-faq-category:active,.support-faq-question:active{transform:scale(.985);filter:brightness(1.2)}
+.support-faq-category:focus-visible,.support-faq-question:focus-visible{outline:2px solid #4dd9ef;outline-offset:3px;box-shadow:0 0 0 4px #4dd9ef22,0 0 25px #a66bff55}
+.support-faq-question{display:block;width:100%;text-align:right;padding:15px 17px!important;margin:9px 0;font-weight:750;line-height:1.9}
+.support-faq-category:hover,.support-faq-question:hover{border-color:#56d9ef!important;box-shadow:0 10px 28px #0005,0 0 20px #a66bff22}
+.support-faq-category span:first-child{filter:drop-shadow(0 0 8px #c48cff)}
+.support-faq-back{border:1px solid #8e75bc;background:#211a37;color:#eee3ff;border-radius:12px;padding:10px 14px}
+#supportFaqQuestions{animation:ex1FaqEnter .28s ease both}
+@keyframes ex1FaqEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.support-faq-category,.support-faq-question{transition:none}#supportFaqQuestions{animation:none}}
+</style></body>
 </html>
