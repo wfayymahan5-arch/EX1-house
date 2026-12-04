@@ -22,6 +22,19 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
+data class NativeOwnerStory(
+    val id: String,
+    val userId: String,
+    val mediaPath: String,
+    val caption: String,
+    val createdAt: String,
+    val expiresAt: String,
+    val signedUrl: String
+) {
+    val isVideo: Boolean
+        get() = mediaPath.substringBefore("?").lowercase().let { it.endsWith(".mp4") || it.endsWith(".webm") || it.endsWith(".mov") }
+}
+
 data class NativeSession(
     val accessToken: String,
     val refreshToken: String,
@@ -399,6 +412,52 @@ object NativeEx1Api {
                 entryPoints = row.optLong("entry_demo_points"),
                 firstPrize = row.optLong("prize_demo_points")
             )
+        }
+    }
+
+    suspend fun ownerStories(session: NativeSession): List<NativeOwnerStory> = withContext(Dispatchers.IO) {
+        val now = java.net.URLEncoder.encode(java.time.Instant.now().toString(), "UTF-8")
+        val rows = request(
+            "GET",
+            "/rest/v1/social_stories?select=id,user_id,media_path,caption,created_at,expires_at&status=eq.published&expires_at=gt.$now&order=created_at.asc&limit=30",
+            session
+        ) as? JSONArray ?: JSONArray()
+        if (rows.length() == 0) return@withContext emptyList()
+        val ownerId = rows.optJSONObject(0)?.optString("user_id").orEmpty()
+        if (ownerId.isBlank()) return@withContext emptyList()
+        (0 until rows.length()).mapNotNull { index ->
+            val row = rows.optJSONObject(index) ?: return@mapNotNull null
+            val userId = row.optString("user_id")
+            if (userId != ownerId) return@mapNotNull null
+            val mediaPath = row.optString("media_path")
+            if (mediaPath.isBlank()) return@mapNotNull null
+            runCatching {
+                val encodedPath = mediaPath.split("/").joinToString("/") {
+                    java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+                }
+                val signed = request(
+                    "POST",
+                    "/storage/v1/object/sign/social-media/$encodedPath",
+                    session,
+                    JSONObject().put("expiresIn", 3600)
+                ) as? JSONObject ?: throw IllegalStateException("لینک امن استوری دریافت نشد.")
+                val signedPath = signed.optString("signedURL")
+                if (signedPath.isBlank()) throw IllegalStateException("لینک امن استوری خالی است.")
+                val fullUrl = when {
+                    signedPath.startsWith("https://") -> signedPath
+                    signedPath.startsWith("/") -> BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1" + signedPath
+                    else -> BuildConfig.SUPABASE_URL.trimEnd('/') + "/storage/v1/" + signedPath
+                }
+                NativeOwnerStory(
+                    id = row.optString("id"),
+                    userId = userId,
+                    mediaPath = mediaPath,
+                    caption = row.optString("caption"),
+                    createdAt = row.optString("created_at"),
+                    expiresAt = row.optString("expires_at"),
+                    signedUrl = fullUrl
+                )
+            }.getOrNull()
         }
     }
 

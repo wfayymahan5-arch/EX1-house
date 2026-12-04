@@ -66,6 +66,14 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.onDispose
+import android.net.Uri
+import android.widget.VideoView
+import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 
 private fun Modifier.ex1AmbientBackground(): Modifier = drawBehind {
@@ -178,6 +186,8 @@ private fun NativePreviewRoot(isAdmin: Boolean) {
     var showAuth by remember { mutableStateOf(false) }
     var guestCategory by remember { mutableStateOf("all") }
     var rooms by remember { mutableStateOf<List<NativeRoom>>(emptyList()) }
+    var stories by remember { mutableStateOf<List<NativeOwnerStory>>(emptyList()) }
+    var selectedStory by remember { mutableStateOf<NativeOwnerStory?>(null) }
     var profile by remember { mutableStateOf<NativeProfile?>(null) }
     var explorePlayers by remember { mutableStateOf<List<NativePublicProfile>>(emptyList()) }
     var socialFollowEdges by remember { mutableStateOf<List<NativeFollowEdge>>(emptyList()) }
@@ -240,6 +250,7 @@ private fun NativePreviewRoot(isAdmin: Boolean) {
                 loading = true
                 try {
                     rooms = NativeEx1Api.rooms(null)
+                    stories = emptyList()
                     error = null
                 } catch (e: Exception) {
                     error = e.message ?: "دریافت روم‌ها ممکن نشد."
@@ -257,7 +268,7 @@ private fun NativePreviewRoot(isAdmin: Boolean) {
                 runCatching { NativeEx1Api.signOut(renewed) }
                 NativeEx1Api.clearSession(context)
                 session = null
-                rooms = emptyList(); profile = null; explorePlayers = emptyList(); socialFollowEdges = emptyList(); socialContacts = emptyList(); socialConversation = null; socialMessages = emptyList(); socialDraft = ""; rankingPlayers = emptyList(); selectedPublicProfile = null; publicProfileLoading = false; publicProfileError = null; wallet = null; permissions = emptyList(); selectedRoom = null; roomResults = emptyList(); roomSlots = emptyList(); soloStatus = null; roomAccess = null; team = null; teamInvites = emptyList(); sentTeamInvites = emptyList(); notifications = emptyList(); supportMessages = emptyList(); supportConversationId = null; supportFresh = false; adminSnapshot = NativeAdminSnapshot(emptyList(), emptyList(), emptyList(), emptyList(), emptyList()); roomResults = emptyList()
+                rooms = emptyList(); stories = emptyList(); selectedStory = null; profile = null; explorePlayers = emptyList(); socialFollowEdges = emptyList(); socialContacts = emptyList(); socialConversation = null; socialMessages = emptyList(); socialDraft = ""; rankingPlayers = emptyList(); selectedPublicProfile = null; publicProfileLoading = false; publicProfileError = null; wallet = null; permissions = emptyList(); selectedRoom = null; roomResults = emptyList(); roomSlots = emptyList(); soloStatus = null; roomAccess = null; team = null; teamInvites = emptyList(); sentTeamInvites = emptyList(); notifications = emptyList(); supportMessages = emptyList(); supportConversationId = null; supportFresh = false; adminSnapshot = NativeAdminSnapshot(emptyList(), emptyList(), emptyList(), emptyList(), emptyList()); roomResults = emptyList()
                 error = "دسترسی این حساب به EX1 مسدود شده است. برای پیگیری با پشتیبانی تماس بگیر."
                 return@LaunchedEffect
             }
@@ -273,13 +284,14 @@ private fun NativePreviewRoot(isAdmin: Boolean) {
                     else NativeEx1Api.adminSnapshot(renewed, permissions)
             } else {
                 rooms = NativeEx1Api.rooms(renewed)
+                stories = runCatching { NativeEx1Api.ownerStories(renewed) }.getOrDefault(emptyList())
                 notifications = runCatching { NativeEx1Api.notifications(renewed) }.getOrDefault(emptyList())
             }
         } catch (e: NativeApiException) {
             if (e.status == 400 || e.status == 401 || e.status == 403) {
                 NativeEx1Api.clearSession(context)
                 session = null
-                rooms = emptyList(); profile = null; explorePlayers = emptyList(); socialFollowEdges = emptyList(); socialContacts = emptyList(); socialConversation = null; socialMessages = emptyList(); socialDraft = ""; rankingPlayers = emptyList(); exploreQuery = ""; selectedPublicProfile = null; publicProfileLoading = false; publicProfileError = null; wallet = null; permissions = emptyList(); selectedRoom = null; roomResults = emptyList(); roomSlots = emptyList(); soloStatus = null; roomAccess = null; team = null; teamInvites = emptyList(); sentTeamInvites = emptyList(); notifications = emptyList(); supportMessages = emptyList(); supportConversationId = null; supportFresh = false; adminSnapshot = NativeAdminSnapshot(emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+                rooms = emptyList(); stories = emptyList(); selectedStory = null; profile = null; explorePlayers = emptyList(); socialFollowEdges = emptyList(); socialContacts = emptyList(); socialConversation = null; socialMessages = emptyList(); socialDraft = ""; rankingPlayers = emptyList(); exploreQuery = ""; selectedPublicProfile = null; publicProfileLoading = false; publicProfileError = null; wallet = null; permissions = emptyList(); selectedRoom = null; roomResults = emptyList(); roomSlots = emptyList(); soloStatus = null; roomAccess = null; team = null; teamInvites = emptyList(); sentTeamInvites = emptyList(); notifications = emptyList(); supportMessages = emptyList(); supportConversationId = null; supportFresh = false; adminSnapshot = NativeAdminSnapshot(emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
                 error = "نشست قبلی معتبر نیست؛ دوباره وارد شو."
             } else {
                 error = e.message ?: "ارتباط با سرور برقرار نشد."
@@ -532,6 +544,10 @@ private fun NativePreviewRoot(isAdmin: Boolean) {
         } else {
             PlayerPreviewPanel(
                 rooms = rooms,
+                stories = stories,
+                selectedStory = selectedStory,
+                onOpenStory = { selectedStory = it },
+                onCloseStory = { selectedStory = null },
                 profile = profile,
                 explorePlayers = explorePlayers,
                 rankingPlayers = rankingPlayers,
@@ -1178,6 +1194,10 @@ private fun LoginPanel(
 @Composable
 private fun PlayerPreviewPanel(
     rooms: List<NativeRoom>,
+    stories: List<NativeOwnerStory>,
+    selectedStory: NativeOwnerStory?,
+    onOpenStory: (NativeOwnerStory) -> Unit,
+    onCloseStory: () -> Unit,
     profile: NativeProfile?,
     explorePlayers: List<NativePublicProfile>,
     rankingPlayers: List<NativeRankedPlayer>,
@@ -1305,6 +1325,9 @@ private fun PlayerPreviewPanel(
                         Text("میدان بازیکنان", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                         Text("بازیکنان جامعه EX1 را پیدا کن و در رقابت‌ها شرکت کن.", color = Color(0xFFC6BBD9), fontSize = 12.sp)
                     }
+                    if (stories.isNotEmpty()) {
+                        OwnerStoryRail(stories = stories, onOpen = onOpenStory)
+                    }
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
                             .background(Ex1DesignTokens.Player.Surface, RoundedCornerShape(22.dp)).padding(5.dp),
@@ -1413,6 +1436,116 @@ private fun PlayerPreviewPanel(
             }
         }
     }
+    if (selectedStory != null) {
+        OwnerStoryViewer(story = selectedStory, onDismiss = onCloseStory)
+    }
+}
+
+@Composable
+private fun OwnerStoryRail(
+    stories: List<NativeOwnerStory>,
+    onOpen: (NativeOwnerStory) -> Unit
+) {
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)) {
+        Text(
+            "استوری EX1",
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp
+        )
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            stories.forEach { story ->
+                Column(
+                    Modifier.width(78.dp).clickable { onOpen(story) },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        Modifier.size(70.dp).background(
+                            Brush.linearGradient(listOf(Color(0xFF9B4DE8), Color(0xFF20BFD0))),
+                            CircleShape
+                        ).padding(3.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AsyncImage(
+                            model = if (story.isVideo) null else story.signedUrl,
+                            contentDescription = "استوری EX1",
+                            modifier = Modifier.fillMaxSize().clip(CircleShape).background(Color(0xFF17152A)),
+                            contentScale = ContentScale.Crop
+                        )
+                        if (story.isVideo) {
+                            Text("▶", color = Color.White, fontSize = 22.sp)
+                        }
+                    }
+                    Text(
+                        story.caption.ifBlank { "EX1" },
+                        color = Color(0xFFD8D1E3),
+                        fontSize = 10.sp,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OwnerStoryViewer(story: NativeOwnerStory, onDismiss: () -> Unit) {
+    var videoView by remember(story.id) { mutableStateOf<VideoView?>(null) }
+    DisposableEffect(story.id) {
+        onDispose { videoView?.stopPlayback() }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("استوری EX1") },
+        text = {
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (story.isVideo) {
+                    AndroidView(
+                        factory = { context ->
+                            VideoView(context).apply {
+                                videoView = this
+                                tag = story.id
+                                setVideoURI(Uri.parse(story.signedUrl))
+                                setOnPreparedListener { player ->
+                                    player.isLooping = true
+                                    start()
+                                }
+                            }
+                        },
+                        update = { view ->
+                            if (view.tag != story.id) {
+                                view.tag = story.id
+                                view.setVideoURI(Uri.parse(story.signedUrl))
+                                view.setOnPreparedListener { player ->
+                                    player.isLooping = true
+                                    view.start()
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().height(360.dp)
+                    )
+                } else {
+                    AsyncImage(
+                        model = story.signedUrl,
+                        contentDescription = "استوری EX1",
+                        modifier = Modifier.fillMaxWidth().height(360.dp).clip(RoundedCornerShape(16.dp)),
+                        contentScale = ContentScale.Fit
+                    )
+                }
+                if (story.caption.isNotBlank()) {
+                    Text(story.caption, color = Color.White, fontSize = 13.sp)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("بستن") } }
+    )
 }
 
 @Composable
