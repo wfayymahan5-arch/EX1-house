@@ -657,6 +657,8 @@ body{color:var(--ex1-text)}
  <div class="ex1-profile-rank" id="publicPlayerProfileRankBadge"></div>
  <div class="profile-performance-grid"><div><strong id="publicPlayerProfileMatches">۰</strong><small>مسابقات ثبت‌شده</small></div><div><strong id="publicPlayerProfileWins">۰</strong><small>برد</small></div><div><strong id="publicPlayerProfileTopThree">۰</strong><small>رتبه‌های برتر</small></div><div><strong id="publicPlayerProfileKills">۰</strong><small>مجموع کیل</small></div></div>
  <div class="panel ex1-public-profile-summary"><p id="publicPlayerProfileExtra">آمار مسابقات ثبت‌شده در EX1 LEGEND</p></div>
+ <div class="section-head"><div><h2>مسابقات بازیکن</h2><p>نتایج ثبت‌شده و تأییدشده</p></div></div>
+ <div id="publicPlayerProfileCompetitions" class="user-list"><div class="empty">در حال بارگذاری مسابقات...</div></div>
  <div class="ex1-public-profile-actions"><button class="btn" type="button" id="publicPlayerFollow">دنبال‌کردن</button><button class="btn secondary" type="button" id="publicPlayerMessage">پیام</button></div>
 </section><section class="page" id="page-rooms">
  <section class="ex1-my-rooms" id="ex1MyRoomsSection"><div class="ex1-my-rooms-head"><div><strong>روم‌های شما</strong><small>مسابقه‌هایی که در آن‌ها ثبت‌نام کرده‌ای</small></div><span>◷</span></div><div class="ex1-my-rooms-track" id="ex1MyRoomsTrack"><div class="ex1-my-rooms-empty">در حال دریافت روم‌های ثبت‌نام‌شده...</div></div></section>
@@ -2359,9 +2361,10 @@ async function loadRanking(){
  const teamHtml=teamRows.length?'<h3>رتبه‌بندی تیم‌ها</h3><div class="user-list">'+teamRows.map((x,i)=>'<div class="user-row" data-ranking-item>'+(x.evidence_image_url?'<a href="'+esc(x.evidence_image_url)+'" target="_blank" rel="noopener"><img src="'+esc(x.evidence_image_url)+'" alt="مدرک نتیجه تیم" style="width:58px;height:48px;object-fit:cover;border-radius:9px"></a>':'<div class="rank-icon">'+(i+1)+'</div>')+'<div class="user-info"><strong>'+esc(x.teams?.name||"تیم")+'</strong><small>'+esc(x.tournaments?.title||"مسابقه")+' · جایگاه '+esc(x.placement)+' · '+esc(x.kills)+' کیل</small></div><strong>'+esc(x.points)+' امتیاز</strong></div>').join("")+'</div>':'';
  const playerHtml=ranked.length?'<h3 class="ex1-leaderboard-title">لیدربورد بازیکنان</h3><div class="ex1-leaderboard-list">'+ranked.map((p,i)=>{
   const name=p.profile.game_name||p.profile.display_name||p.profile.username||"بازیکن";
-  return '<div class="ex1-leaderboard-row" data-ranking-item><span class="ex1-leaderboard-position">'+(i+1).toLocaleString("fa-IR")+'</span><div class="ex1-leaderboard-main"><div class="ex1-leaderboard-name">'+esc(name)+'</div><span class="ex1-rank-badge '+p.tier.className+'">'+p.tier.label+'</span><div class="ex1-leaderboard-stats"><span>'+p.matches.toLocaleString("fa-IR")+' مسابقه</span><span>'+p.wins.toLocaleString("fa-IR")+' برد</span><span>'+p.kills.toLocaleString("fa-IR")+' کیل</span><span>'+p.topThree.toLocaleString("fa-IR")+' رتبه برتر</span></div></div></div>';
+  return '<div class="ex1-leaderboard-row" data-ranking-item><span class="ex1-leaderboard-position">'+(i+1).toLocaleString("fa-IR")+'</span><div class="ex1-leaderboard-main"><button type="button" class="ex1-leaderboard-name ex1-leaderboard-profile" data-ranking-profile="'+esc(p.userId)+'">'+esc(name)+'</button><span class="ex1-rank-badge '+p.tier.className+'">'+p.tier.label+'</span><div class="ex1-leaderboard-stats"><span>'+p.matches.toLocaleString("fa-IR")+' مسابقه</span><span>'+p.wins.toLocaleString("fa-IR")+' برد</span><span>'+p.kills.toLocaleString("fa-IR")+' کیل</span><span>'+p.topThree.toLocaleString("fa-IR")+' رتبه برتر</span></div></div></div>';
  }).join("")+'</div>':'<div class="empty">هنوز نتیجه تأییدشده‌ای برای رتبه‌بندی بازیکنان ثبت نشده است.</div>';
  $("ranking").innerHTML=teamHtml+playerHtml;
+ $("ranking").querySelectorAll("[data-ranking-profile]").forEach(b=>b.onclick=()=>openPublicPlayerProfile(b.dataset.rankingProfile));
  applyRankingSearch();
 }
 (()=>{const params=new URLSearchParams(window.location.hash.slice(1));const code=params.get("error_code");if(code){const description=params.get("error_description")||"";const message=code==="otp_expired"?"لینک بازیابی رمز منقضی شده یا قبلاً استفاده شده است. از صفحه ورود یک لینک تازه درخواست کن.":"ورود از طریق ایمیل انجام نشد: "+description;history.replaceState(null,"",window.location.pathname+window.location.search);setTimeout(()=>{openAuth();toast(message);},0);}})();
@@ -2599,6 +2602,8 @@ async function openPublicPlayerProfile(userId){
  $("publicPlayerProfileWins").textContent=ex1FaNumber(data.wins);
  $("publicPlayerProfileTopThree").textContent=ex1FaNumber(data.top_three);
  $("publicPlayerProfileExtra").textContent=ex1FaNumber(data.points)+" امتیاز ثبت‌شده در مسابقات";
+ const competitions=Array.isArray(data.competitions)?data.competitions:[];
+ $("publicPlayerProfileCompetitions").innerHTML=competitions.length?competitions.map(c=>'<div class="user-row ex1-public-competition"><div class="user-info"><strong>'+esc(c.title||"مسابقه EX1")+'</strong><small>'+[c.game,c.mode,c.map].filter(Boolean).map(esc).join(" · ")+'</small><small>'+esc(new Date(c.played_at).toLocaleDateString("fa-IR"))+'</small></div><div class="ex1-public-competition-stats"><b>رتبه '+ex1FaNumber(c.placement)+'</b><small>'+ex1FaNumber(c.kills)+' کیل · '+ex1FaNumber(c.points)+' امتیاز</small></div></div>').join(""):'<div class="empty">هنوز نتیجه مسابقه‌ای برای این بازیکن ثبت نشده است.</div>';
  const avatar=$("publicPlayerProfileAvatar");
  let avatarUrl=data.avatar_url||"";
  if(avatarUrl&&!/^https?:\/\//i.test(avatarUrl))avatarUrl=sb.storage.from("ex1-avatars").getPublicUrl(avatarUrl).data.publicUrl;
@@ -2721,5 +2726,11 @@ $("publicProfileBack").addEventListener("click",()=>{const back=window.ex1Public
 #supportFaqQuestions{animation:ex1FaqEnter .28s ease both}
 @keyframes ex1FaqEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.support-faq-category,.support-faq-question{transition:none}#supportFaqQuestions{animation:none}}
+</style><style id="ex1-public-competition-style">
+.ex1-leaderboard-profile{border:0;background:transparent;color:inherit;padding:0;text-align:right;font:inherit;cursor:pointer}
+.ex1-public-competition{align-items:center}
+.ex1-public-competition-stats{text-align:left;white-space:nowrap;font-size:10px;color:#d9c9f3}
+.ex1-public-competition-stats b,.ex1-public-competition-stats small{display:block}
+.ex1-public-competition-stats small{margin-top:5px;color:#a99cbd}
 </style></body>
 </html>
