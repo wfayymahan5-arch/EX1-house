@@ -262,5 +262,32 @@ Deno.serve(async (req: Request) => {
     });
   }
 
+  if (action === "review_approval") {
+    const approvalId = String(body.approval_id ?? "").trim();
+    const decision = String(body.decision ?? "").trim();
+    const reviewNote = String(body.review_note ?? "").trim().slice(0, 1000);
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(approvalId) || !["approved", "rejected"].includes(decision)) {
+      return json(400, { error: "شناسه درخواست یا تصمیم بازبینی معتبر نیست." });
+    }
+    if (decision === "rejected" && !reviewNote) {
+      return json(400, { error: "برای رد درخواست، دلیل الزامی است." });
+    }
+    const { data, error } = await admin.rpc("ai_agent_review_approval_for_owner", {
+      p_user_id: authData.user.id,
+      p_approval_id: approvalId,
+      p_decision: decision,
+      p_review_note: reviewNote || null,
+    });
+    if (error) {
+      console.error("owner_approval_review_failed", { code: error.code, message: String(error.message ?? "").slice(0, 250) });
+      if (error.code === "42501") return json(403, { error: "فقط مالک اصلی EX1 اجازه ثبت نتیجه بازبینی را دارد." });
+      if (error.code === "22023") return json(400, { error: "اطلاعات بازبینی معتبر نیست." });
+      if (error.code === "P0002") return json(404, { error: "درخواست بازبینی پیدا نشد." });
+      if (error.code === "55000") return json(409, { error: "این درخواست قبلاً بررسی شده است." });
+      return json(503, { error: "ثبت نتیجه بازبینی در دیتابیس انجام نشد." });
+    }
+    return json(200, data && typeof data === "object" ? data as Record<string, unknown> : { ok: true, message_fa: "نتیجه بازبینی ثبت شد.", execution_started: false });
+  }
+
   return json(400, { error: "عملیات پشتیبانی نمی‌شود." });
 });
