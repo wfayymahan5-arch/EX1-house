@@ -431,11 +431,13 @@ object NativeEx1Api {
         if (ownerId.isBlank()) return@withContext emptyList()
         val ownerRows = (0 until rows.length()).mapNotNull { rows.optJSONObject(it) }
             .filter { it.optString("user_id") == ownerId }
-        val ownerProfileRows = request(
-            "GET",
-            "/rest/v1/profiles?select=display_name,username,avatar_url&id=eq.$ownerId&limit=1",
-            session
-        ) as? JSONArray ?: JSONArray()
+        val ownerProfileRows = runCatching {
+            request(
+                "GET",
+                "/rest/v1/profiles?select=display_name,username,avatar_url&id=eq.$ownerId&limit=1",
+                session
+            ) as? JSONArray ?: JSONArray()
+        }.getOrDefault(JSONArray())
         val ownerProfile = ownerProfileRows.optJSONObject(0)
         val ownerName = ownerProfile?.optString("display_name").orEmpty()
             .ifBlank { ownerProfile?.optString("username").orEmpty() }

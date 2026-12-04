@@ -33,6 +33,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -300,6 +302,15 @@ private fun NativePreviewRoot(isAdmin: Boolean) {
             error = e.message ?: "فعلاً دریافت اطلاعات ممکن نیست."
         } finally {
             loading = false
+        }
+    }
+
+    LaunchedEffect(session?.userId, isAdmin) {
+        if (session == null || isAdmin) return@LaunchedEffect
+        while (true) {
+            kotlinx.coroutines.delay(300_000L)
+            val current = session ?: break
+            stories = runCatching { NativeEx1Api.ownerStories(current) }.getOrDefault(stories)
         }
     }
 
@@ -1520,68 +1531,94 @@ private fun OwnerStoryViewer(
     DisposableEffect(story.id) {
         onDispose { videoView?.stopPlayback() }
     }
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        title = { Text("استوری " + story.ownerName) },
-        text = {
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = Color(0xFF080711)
+        ) {
             Column(
-                Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                if (story.isVideo) {
-                    AndroidView(
-                        factory = { context ->
-                            VideoView(context).apply {
-                                videoView = this
-                                tag = story.id
-                                setVideoURI(Uri.parse(story.signedUrl))
-                                setOnPreparedListener { player ->
-                                    player.isLooping = false
-                                    start()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text(story.ownerName, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(
+                            "${storyIndex + 1} / $storyCount",
+                            color = Color(0xFFBEB7D0),
+                            fontSize = 11.sp
+                        )
+                    }
+                    TextButton(onClick = onDismiss) { Text("بستن") }
+                }
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (story.isVideo) {
+                        AndroidView(
+                            factory = { context ->
+                                VideoView(context).apply {
+                                    videoView = this
+                                    tag = story.id
+                                    setVideoURI(Uri.parse(story.signedUrl))
+                                    setOnPreparedListener { player ->
+                                        player.isLooping = false
+                                        start()
+                                    }
+                                    setOnCompletionListener {
+                                        if (storyCount > 1) onStep((storyIndex + 1) % storyCount)
+                                    }
                                 }
-                                setOnCompletionListener {
-                                    if (storyCount > 1) onStep((storyIndex + 1) % storyCount)
+                            },
+                            update = { view ->
+                                if (view.tag != story.id) {
+                                    view.tag = story.id
+                                    view.setVideoURI(Uri.parse(story.signedUrl))
+                                    view.setOnPreparedListener { player ->
+                                        player.isLooping = false
+                                        view.start()
+                                    }
+                                    view.setOnCompletionListener {
+                                        if (storyCount > 1) onStep((storyIndex + 1) % storyCount)
+                                    }
                                 }
-                            }
-                        },
-                        update = { view ->
-                            if (view.tag != story.id) {
-                                view.tag = story.id
-                                view.setVideoURI(Uri.parse(story.signedUrl))
-                                view.setOnPreparedListener { player ->
-                                    player.isLooping = false
-                                    view.start()
-                                }
-                                view.setOnCompletionListener {
-                                    if (storyCount > 1) onStep((storyIndex + 1) % storyCount)
-                                }
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().height(360.dp)
-                    )
-                } else {
-                    AsyncImage(
-                        model = story.signedUrl,
-                        contentDescription = "استوری EX1",
-                        modifier = Modifier.fillMaxWidth().height(360.dp).clip(RoundedCornerShape(16.dp)),
-                        contentScale = ContentScale.Fit
-                    )
+                            },
+                            modifier = Modifier.fillMaxWidth().height(480.dp)
+                        )
+                    } else {
+                        AsyncImage(
+                            model = story.signedUrl,
+                            contentDescription = "استوری EX1",
+                            modifier = Modifier.fillMaxWidth().height(480.dp).clip(RoundedCornerShape(16.dp)),
+                            contentScale = ContentScale.Fit
+                        )
+                    }
                 }
                 if (story.caption.isNotBlank()) {
                     Text(story.caption, color = Color.White, fontSize = 13.sp)
                 }
-            }
-        },
-        confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (storyCount > 1) {
-                    TextButton(onClick = { onStep((storyIndex - 1 + storyCount) % storyCount) }) { Text("قبلی") }
-                    TextButton(onClick = { onStep((storyIndex + 1) % storyCount) }) { Text("بعدی") }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    if (storyCount > 1) {
+                        TextButton(onClick = { onStep((storyIndex - 1 + storyCount) % storyCount) }) { Text("قبلی") }
+                        TextButton(onClick = { onStep((storyIndex + 1) % storyCount) }) { Text("بعدی") }
+                    } else {
+                        Spacer(Modifier.width(1.dp))
+                    }
                 }
-                TextButton(onClick = onDismiss) { Text("بستن") }
             }
         }
-    )
+    }
 }
 
 @Composable
