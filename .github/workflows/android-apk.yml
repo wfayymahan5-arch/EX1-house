@@ -24,6 +24,7 @@ on:
       - feature/android-shell-current-main
       - feature/native-android-migration
       - feature/native-parity-rebuild
+      - feature/native-parity-implementation
 
 concurrency:
   group: ex1-android-build-${{ github.ref }}
