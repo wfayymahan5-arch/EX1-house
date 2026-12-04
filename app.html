@@ -2605,7 +2605,7 @@ async function openPublicPlayerProfile(userId){
  const {data:mutual}=await sb.from("user_follows").select("follower_id").eq("follower_id",userId).eq("followed_id",currentUser.id).eq("status","accepted").maybeSingle();
  messageButton.disabled=!(follow?.status==="accepted"&&!!mutual);
  messageButton.textContent=messageButton.disabled?"پیام پس از دنبال‌کردن دوطرفه":"ارسال پیام";
- messageButton.onclick=()=>{ $("publicPlayerProfileModal").classList.remove("show");$("publicPlayerProfileModal").setAttribute("aria-hidden","true");switchHome("messages");openConversation(userId,{id:userId,display_name:name}); };
+ messageButton.onclick=()=>window.ex1OpenChatFromProfile(userId,name);
  $("publicPlayerProfileModal").classList.add("show");
  $("publicPlayerProfileModal").setAttribute("aria-hidden","false");
 }
@@ -2621,9 +2621,29 @@ $("publicPlayerProfileModal").addEventListener("click",e=>{if(e.target.id==="pub
  const push=()=>{if(!applyingPop)history.pushState(makeState(),"",location.href);};
  history.replaceState(makeState(),"",location.href);
  const originalSwitchPage=switchPage;
+ const originalSwitchHome=switchHome;
+ let pendingChatTarget=null;
  switchPage=function(page){if(!applyingPop)push();return originalSwitchPage(page);};
+ switchHome=function(tab){if(!applyingPop)push();return originalSwitchHome(tab);};
  const originalShowRoomDetail=showRoomDetail;
- showRoomDetail=async function(room){if(!applyingPop)push();window.ex1RoomCache=window.ex1RoomCache||new Map();window.ex1RoomCache.set(String(room.id),room);return originalShowRoomDetail(room);};
+ showRoomDetail=async function(room){
+  if(!applyingPop)push();
+  window.ex1RoomCache=window.ex1RoomCache||new Map();
+  window.ex1RoomCache.set(String(room.id),room);
+  const result=await originalShowRoomDetail(room);
+  if(!applyingPop)history.pushState(makeState(),"",location.href);
+  return result;
+ };
+ window.ex1OpenChatFromProfile=(userId,name)=>{
+  pendingChatTarget={id:userId,name};
+  $("publicPlayerProfileModal").classList.remove("show");
+  $("publicPlayerProfileModal").setAttribute("aria-hidden","true");
+  if(history.state?.modal!=="publicPlayerProfileModal"){
+   const target=pendingChatTarget;pendingChatTarget=null;
+   originalSwitchPage("home");originalSwitchHome("messages");
+   openConversation(target.id,{id:target.id,display_name:target.name});
+  }
+ };
  const observer=new MutationObserver(records=>{
   for(const record of records){
    if(record.type!=="attributes")continue;
@@ -2641,7 +2661,14 @@ $("publicPlayerProfileModal").addEventListener("click",e=>{if(e.target.id==="pub
  });
  observer.observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:["class","hidden"]});
  window.addEventListener("popstate",async event=>{
-  const state=event.state;if(!state?.ex1)return;applyingPop=true;
+  const state=event.state;
+  if(pendingChatTarget&&state?.ex1){
+   const target=pendingChatTarget;pendingChatTarget=null;applyingPop=true;
+   try{originalSwitchPage("home");originalSwitchHome("messages");await openConversation(target.id,{id:target.id,display_name:target.name});}
+   finally{applyingPop=false;}
+   return;
+  }
+  if(!state?.ex1)return;applyingPop=true;
   try{
    for(const modal of document.querySelectorAll(".modal.show"))if(modal.id!==state.modal){modalIgnore.add(modal.id);modal.classList.remove("show");modal.setAttribute("aria-hidden","true");}
    if(state.modal){const target=$(state.modal);if(target){target.classList.add("show");target.setAttribute("aria-hidden","false");}}
