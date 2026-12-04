@@ -552,6 +552,12 @@ td{color:#e8e5f5}tr:hover td{background:rgba(139,92,246,.055)}
    <div id="aiAgentGrid" class="ai-agent-grid"></div>
   </div>
   <div class="ai-grid">
+   <div class="ai-panel" id="aiMissionPanel">
+    <div class="row"><div><span class="ai-kicker">RECURRING MISSIONS</span><h3>🔁 مأموریت‌های زمان‌بندی‌شده</h3></div><span class="ai-live-mini"><i></i> زمان‌بند خودکار دیتابیس</span></div>
+    <div id="aiMissionList" class="ai-task-list"><div class="ai-empty">در حال دریافت مأموریت‌ها...</div></div>
+    <h4>آخرین اجراهای مأموریت</h4>
+    <div id="aiMissionRuns" class="ai-history-list"><div class="ai-empty">هنوز اجرایی ثبت نشده است.</div></div>
+   </div>
    <div class="ai-panel"><h3>🧾 گزارش مدیر هوشمند (AI Manager)</h3><div id="aiManagerReport" class="ai-empty">پس از اتصال موتور AI، گزارش‌های واقعی تیم اینجا نمایش داده می‌شوند.</div></div>
    <div class="ai-panel"><h3>⏳ درخواست‌های نیازمند تأیید</h3><div id="aiApprovalList" class="ai-empty">در نسخه آزمایشی هنوز هیچ درخواست اجرایی ثبت نشده است.</div></div>
   </div>
@@ -1651,6 +1657,8 @@ async function renderAiCenter(){
   const tasks=Array.isArray(data.tasks)?data.tasks:[];
   const events=Array.isArray(data.events)?data.events:[];
   const approvals=Array.isArray(data.approvals)?data.approvals:[];
+  const missions=Array.isArray(data.missions)?data.missions:[];
+  const missionRuns=Array.isArray(data.mission_runs)?data.mission_runs:[];
   const roster=Array.isArray(data.agents)?data.agents:[];
   const names=Object.fromEntries(roster.map(a=>[a.id,a.name_fa||a.id]));
   const pending=approvals.filter(a=>a.status==="pending");
@@ -1660,6 +1668,12 @@ async function renderAiCenter(){
   $("aiMetricExecuted").textContent=completed.length.toLocaleString("fa-IR");
   $("aiMetricAgents").textContent=roster.filter(a=>a.enabled).length.toLocaleString("fa-IR");
   $("aiAgentGrid").innerHTML=roster.map((a,index)=>{const duty=EX1_AI_AGENTS.find(x=>x.id===a.id);return '<article class="ai-agent"><div class="ai-agent-top"><span class="ai-agent-index">'+String(index+1).padStart(2,"0")+'</span><span class="ai-agent-status">'+esc(aiAgentStatusFa[a.status]||a.status||"نامشخص")+'</span></div><strong>'+esc(duty?.name||a.name_fa||a.id)+'</strong><small class="ai-agent-en">'+esc(duty?.en||a.name_en||"SPECIALIST AGENT")+'</small><p>'+esc(duty?.role||a.description_fa||"عامل تخصصی EX1 LEGEND")+'</p><div class="ai-agent-foot"><span>مأموریت اصلی</span><b>تعریف‌شده</b></div></article>';}).join("")||'<div class="ai-empty">اطلاعات عامل‌ها در دسترس نیست.</div>';
+  $("aiMissionList").innerHTML=missions.length?missions.map(m=>{
+   const enabled=Boolean(m.enabled);
+   const latest=missionRuns.find(r=>r.mission_id===m.id);
+   return '<article class="ai-task"><div class="ai-task-head"><div><span class="ai-task-id">RECURRING / '+esc(String(m.id||"").slice(0,8))+'</span><strong>'+esc(m.title||"مأموریت زمان‌بندی‌شده")+'</strong></div><span class="ai-state">'+(enabled?"فعال":"متوقف")+'</span></div><p>'+esc(m.description||"")+'</p><div class="ai-progress-meta"><span>زمان‌بندی: هر روز ساعت '+esc(String(m.run_at_local||"09:00").slice(0,5))+' · '+esc(m.schedule_timezone||"Asia/Tehran")+'</span><span>عامل: '+esc((m.assigned_agent_ids||[]).join("، ")||"wallet")+'</span></div><div class="ai-progress-note">آخرین اجرا: '+esc(aiDate(m.last_run_at))+' · اجرای بعدی: '+esc(aiDate(m.next_run_at))+'</div>'+(latest?'<div class="muted">آخرین نتیجه: '+esc(latest.summary_fa||latest.status)+' · یافته‌ها: '+Number(latest.findings_count||0).toLocaleString("fa-IR")+'</div>':"")+'<div class="ai-approval-actions"><button type="button" class="btn '+(enabled?"":"primary")+'" data-ai-mission-toggle="'+esc(m.id)+'" data-enabled="'+String(!enabled)+'">'+(enabled?"توقف مأموریت":"فعال‌سازی مأموریت")+'</button></div></article>';
+  }).join(""):'<div class="ai-empty">مأموریت زمان‌بندی‌شده‌ای ثبت نشده است.</div>';
+  $("aiMissionRuns").innerHTML=missionRuns.length?missionRuns.slice(0,8).map(r=>'<div class="ai-history-item"><strong>'+esc(r.summary_fa||r.status)+'</strong><br><span class="muted">'+esc(aiDate(r.started_at))+' · یافته‌ها: '+Number(r.findings_count||0).toLocaleString("fa-IR")+' · وضعیت: '+esc(r.status)+'</span>'+(r.error_message?'<p>'+esc(r.error_message)+'</p>':"")+'</div>').join(""):'<div class="ai-empty">هنوز اجرایی ثبت نشده است.</div>';
   $("aiTaskList").innerHTML=tasks.length?tasks.map(t=>{
    const label=aiStatusFa[t.status]||t.status;
    const progress=Math.max(0,Math.min(100,Number(t.progress)||0));
@@ -1703,6 +1717,22 @@ $("aiApprovalList").addEventListener("click",async e=>{
   toast("ثبت بازبینی انجام نشد: "+(err.message||"خطای نامشخص"));
   card?.querySelectorAll("button").forEach(b=>b.disabled=false);
  }
+});
+$("aiMissionList").addEventListener("click",async e=>{
+  const button=e.target.closest("[data-ai-mission-toggle]");
+  if(!button||button.disabled)return;
+  const missionId=button.dataset.aiMissionToggle;
+  const enabled=button.dataset.enabled==="true";
+  if(!window.confirm("مأموریت "+(enabled?"فعال":"متوقف")+" شود؟"))return;
+  button.disabled=true;
+  try{
+   const result=await aiApi("mission_toggle",{mission_id:missionId,enabled});
+   toast(result.message_fa||"وضعیت مأموریت تغییر کرد.");
+   await renderAiCenter();
+  }catch(err){
+   toast("تغییر وضعیت مأموریت انجام نشد: "+(err.message||"خطای نامشخص"));
+   button.disabled=false;
+  }
 });
 $("aiModelTestButton").addEventListener("click",aiTestModel);
 $("aiTaskForm").addEventListener("submit",async e=>{
