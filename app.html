@@ -561,6 +561,14 @@ body{color:var(--ex1-text)}
 #roomCards .room-tier-heading strong{color:#f3e7ff!important;text-shadow:0 0 14px #a855f766}
 #roomCards .room-tier-heading i{display:block;height:2px;margin-top:8px;background:linear-gradient(90deg,transparent,#a855f7,#22d3ee,transparent);box-shadow:0 0 12px #a855f788}
 </style>
+<style>
+/* Compact, balanced follower/following counters on both own and public profiles */
+.profile-stats{max-width:440px;margin:9px auto 12px;padding:8px 6px;border-radius:14px;min-height:0;box-shadow:0 5px 16px #0002}
+.profile-stats>div{padding:3px 8px;min-height:42px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.profile-stats strong{font-size:15px;line-height:1.2}
+.profile-stats small{font-size:8px;margin-top:3px;line-height:1.4}
+@media(max-width:380px){.profile-stats{margin:8px auto 10px;padding:6px 4px}.profile-stats>div{min-height:38px}.profile-stats strong{font-size:14px}}
+</style>
 </head>
 <style id="ex1-full-project-soft-entry">
 @keyframes ex1PageSoftEnter{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
