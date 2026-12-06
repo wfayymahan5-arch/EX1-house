@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.google.gms.google-services")
 }
 
 val updateChannel = providers.gradleProperty("ex1UpdateChannel").orNull ?: "preview"
@@ -14,7 +15,6 @@ android {
         val baseUrl = providers.gradleProperty("ex1BaseUrl").orNull ?: "https://ex1-house.vercel.app"
         buildConfigField("String", "EX1_BASE_URL", "\""+baseUrl.trimEnd('/')+"\"")
         buildConfigField("String", "EX1_UPDATE_CHANNEL", "\""+updateChannel+"\"")
-        applicationId = "com.ex1legend.app"
         minSdk = 23
         targetSdk = 35
         versionCode = 7
@@ -26,13 +26,13 @@ android {
     productFlavors {
         create("player") {
             dimension = "edition"
-            applicationIdSuffix = ".$updateChannel.player"
+            applicationId = "com.ex1legend.app.player"
             resValue("string", "app_name", "EX1 LEGEND")
             buildConfigField("boolean", "IS_ADMIN", "false")
         }
         create("admin") {
             dimension = "edition"
-            applicationIdSuffix = ".$updateChannel.admin"
+            applicationId = "com.ex1legend.app.admin"
             resValue("string", "app_name", "EX1 LEGEND Admin")
             buildConfigField("boolean", "IS_ADMIN", "true")
         }
@@ -47,4 +47,6 @@ android {
 
 dependencies {
     implementation("androidx.activity:activity:1.10.0")
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation("com.google.firebase:firebase-messaging")
 }
