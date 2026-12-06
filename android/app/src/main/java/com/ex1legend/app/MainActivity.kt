@@ -1,5 +1,13 @@
 package com.ex1legend.app
 
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationManagerCompat
+import com.google.firebase.messaging.FirebaseMessaging
+import org.json.JSONObject
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -48,6 +56,40 @@ class MainActivity : ComponentActivity() {
     private val connectivityManager by lazy { getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager }
     private var fileChooserCallback: android.webkit.ValueCallback<Array<Uri>>? = null
 
+    private val notificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) fetchAndDispatchFcmToken()
+    }
+
+    private fun requestFcmTokenFromWebView() {
+        if (BuildConfig.IS_ADMIN) return
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            fetchAndDispatchFcmToken()
+        }
+    }
+
+    private fun fetchAndDispatchFcmToken() {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener(this) { task ->
+            if (!task.isSuccessful) {
+                Log.w(TAG, "FCM token retrieval failed", task.exception)
+                return@addOnCompleteListener
+            }
+            val token = task.result ?: return@addOnCompleteListener
+            val js = "window.dispatchEvent(new CustomEvent('ex1fcm-token',{detail:" + JSONObject.quote(token) + "}));"
+            mainHandler.post { ex1WebView?.evaluateJavascript(js, null) }
+        }
+    }
+
+    private fun createEx1NotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel("ex1_updates", "اعلان‌های EX1 LEGEND", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "اعلان‌های مسابقات، حساب کاربری و پشتیبانی EX1"
+            }
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+    }
+
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             mainHandler.postDelayed({ tryLoadWhenOnline() }, 400)
@@ -73,6 +115,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(9, 7, 20)
         window.navigationBarColor = Color.rgb(9, 7, 20)
+        createEx1NotificationChannel()
 
         val root = FrameLayout(this).apply {
             setBackgroundColor(Color.rgb(9, 7, 20))
@@ -130,7 +173,7 @@ class MainActivity : ComponentActivity() {
                         showStartupMessage("صفحهٔ اصلی EX1 بارگذاری نشد.\n" + diagnostic)
                         return
                     }
-                    view.evaluateJavascript("window.EX1_NATIVE_APP=true;window.EX1_UPDATE_CHANNEL='" + BuildConfig.EX1_UPDATE_CHANNEL + "';", null)
+                    view.evaluateJavascript("window.EX1_NATIVE_APP=true;window.EX1_UPDATE_CHANNEL='" + BuildConfig.EX1_UPDATE_CHANNEL + "';window.Ex1Native&&window.Ex1Native.requestFcmToken&&window.Ex1Native.requestFcmToken();", null)
                     val readyCheck = if (BuildConfig.IS_ADMIN) {
                         "(document.readyState === 'complete' && !!document.getElementById('authView') && !!document.getElementById('appView') && window.EX1_ADMIN_READY === true)"
                     } else {
@@ -191,6 +234,11 @@ class MainActivity : ComponentActivity() {
         }
 
         web.addJavascriptInterface(object {
+            @JavascriptInterface
+            fun requestFcmToken() {
+                mainHandler.post { requestFcmTokenFromWebView() }
+            }
+
             @JavascriptInterface
             fun reloadApp() {
                 mainHandler.post {
