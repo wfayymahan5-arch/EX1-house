@@ -148,7 +148,14 @@ Deno.serve(async (req: Request) => {
   try {
     accessToken = await getGoogleAccessToken(serviceAccount as Required<typeof serviceAccount>);
   } catch (error) {
-    return json(502, { error: error instanceof Error ? error.message : "اتصال امن به Firebase ناموفق بود." });
+    const errorName = error instanceof Error ? error.name : "UnknownError";
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    // Never log credentials, JWTs, tokens, or request payloads.
+    console.error("FCM_OAUTH_STAGE_FAILED", {
+      name: errorName,
+      message: errorMessage.slice(0, 240),
+    });
+    return json(502, { error: "اتصال امن به Firebase ناموفق بود.", stage: "google_oauth", code: errorName });
   }
 
   const safeData: Record<string, string> = {};
