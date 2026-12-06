@@ -33,5 +33,6 @@ Deno.serve(async(req:Request)=>{
  if(profileErr||!profile)return reply(404,{error:"کاربر انتخاب‌شده پیدا نشد."});
  const {data:notice,error:insertErr}=await admin.from("user_notifications").insert({user_id:userId,notification_type:"admin_message",title,body:message}).select("id,created_at").single();
  if(insertErr){console.error("Admin notification insert:",insertErr);return reply(500,{error:"ثبت اعلان در حساب کاربر انجام نشد."});}
- const push=await sendPush(url,service,userId,title,message,notice.id);\n return reply(200,{success:true,notification_id:notice.id,created_at:notice.created_at,push_sent:push.sent>0,push});
+ const push=await sendPush(url,service,userId,title,message,notice.id);
+ return reply(200,{success:true,notification_id:notice.id,created_at:notice.created_at,push_sent:push.sent>0,push});
 });
