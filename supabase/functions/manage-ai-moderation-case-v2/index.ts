@@ -126,7 +126,8 @@ Deno.serve(async(req:Request)=>{
   if(noticeErr)return reply(500,{error:"ارسال اخطار به کاربر انجام نشد."});
   const {error:updateErr}=await admin.from("ai_moderation_cases").update({status:"warning_approved",owner_decision_by:auth.user.id,owner_decision_at:new Date().toISOString(),owner_note:note,warning_sent_at:new Date().toISOString()}).eq("id",id).eq("status","pending_review");
   if(updateErr)return reply(500,{error:"اخطار ارسال شد اما ثبت نهایی پرونده انجام نشد."});
-  const push=await sendPush(url,service,record.user_id,"اخطار رعایت قوانین EX1","محتوای انتخاب‌شده برای پروفایل با معیارهای بررسی هوشمند علامت‌گذاری شد. این اخطار برای آگاه‌سازی است؛ اگر بررسی اشتباه بوده، از پشتیبانی درخواست بازبینی کنید.",notice.id);\n  return reply(200,{success:true,decision:"warning_sent",push_sent:push.sent>0,push});
+  const push=await sendPush(url,service,record.user_id,"اخطار رعایت قوانین EX1","محتوای انتخاب‌شده برای پروفایل با معیارهای بررسی هوشمند علامت‌گذاری شد. این اخطار برای آگاه‌سازی است؛ اگر بررسی اشتباه بوده، از پشتیبانی درخواست بازبینی کنید.",notice.id);
+  return reply(200,{success:true,decision:"warning_sent",push_sent:push.sent>0,push});
  }
  if(record.user_id===auth.user.id)return reply(400,{error:"مالک نمی‌تواند خودش را مسدود کند."});
  const {data:isTargetOwner,error:targetOwnerErr}=await admin.rpc("is_system_owner",{p_user_id:record.user_id});
@@ -143,5 +144,6 @@ Deno.serve(async(req:Request)=>{
  if(banRowErr){await admin.auth.admin.updateUserById(record.user_id,{ban_duration:"none"});return reply(500,{error:"اخطار ارسال شد اما ثبت مسدودسازی کامل نشد."});}
  const {error:updateErr}=await admin.from("ai_moderation_cases").update({status:"ban_approved",owner_decision_by:auth.user.id,owner_decision_at:new Date().toISOString(),owner_note:note,warning_sent_at:new Date().toISOString(),ban_applied_at:new Date().toISOString()}).eq("id",id).eq("status","pending_review");
  if(updateErr)return reply(500,{error:"کاربر مسدود شد اما ثبت نهایی پرونده نیاز به بررسی دارد."});
- const push=await sendPush(url,service,record.user_id,"اخطار رعایت قوانین EX1","محتوای ارسالی شما با قوانین ایمنی EX1 سازگار تشخیص داده شد. با تأیید مالک، دسترسی حساب شما مسدود می‌شود. در صورت اشتباه بودن بررسی، از پشتیبانی درخواست بازبینی کنید.",notice.id);\n return reply(200,{success:true,decision:"warned_and_banned",push_sent:push.sent>0,push});
+ const push=await sendPush(url,service,record.user_id,"اخطار رعایت قوانین EX1","محتوای ارسالی شما با قوانین ایمنی EX1 سازگار تشخیص داده شد. با تأیید مالک، دسترسی حساب شما مسدود می‌شود. در صورت اشتباه بودن بررسی، از پشتیبانی درخواست بازبینی کنید.",notice.id);
+ return reply(200,{success:true,decision:"warned_and_banned",push_sent:push.sent>0,push});
 });
