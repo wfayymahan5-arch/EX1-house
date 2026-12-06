@@ -15,7 +15,7 @@ android {
         val baseUrl = providers.gradleProperty("ex1BaseUrl").orNull ?: "https://ex1-house.vercel.app"
         buildConfigField("String", "EX1_BASE_URL", "\""+baseUrl.trimEnd('/')+"\"")
         buildConfigField("String", "EX1_UPDATE_CHANNEL", "\""+updateChannel+"\"")
-        minSdk = 23
+        minSdk = 24
         targetSdk = 35
         versionCode = 7
         versionName = "2.3.0-$updateChannel"
@@ -47,6 +47,7 @@ android {
 
 dependencies {
     implementation("androidx.activity:activity:1.10.0")
+    implementation("androidx.core:core:1.15.0")
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
     implementation("com.google.firebase:firebase-messaging")
 }
