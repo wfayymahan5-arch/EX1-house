@@ -1,4 +1,8 @@
-name: Build EX1 LEGEND Android preview APKs
+name: Build EX1 LEGEND Android APKs
+
+concurrency:
+  group: ex1-android-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 on:
   workflow_dispatch:
@@ -54,7 +58,7 @@ jobs:
           BASE_URL="${{ github.event.inputs.base_url }}"
           if [ -z "$BASE_URL" ]; then
             if [ "$CHANNEL" = "preview" ]; then
-              BASE_URL="https://ex1-house-git-feature-android-shell-cur-9b2fe8-wfayymahan5-arch.vercel.app"
+              BASE_URL="https://ex1-house.vercel.app"
             else
               BASE_URL="https://ex1-house.vercel.app"
             fi
