@@ -15,14 +15,14 @@ const json = (status: number, body: Record<string, unknown>) =>
 const base64Url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes))
     .replace(/=/g, "")
-    .replace(/\\+/g, "-")
-    .replace(/\\//g, "_");
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_");
 
 const encodeJson = (value: unknown) =>
   base64Url(new TextEncoder().encode(JSON.stringify(value)));
 
 const pemToBytes = (pem: string) => {
-  const clean = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g, "");
+  const clean = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
   const binary = atob(clean);
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 };
@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json(405, { error: "روش درخواست مجاز نیست." });
 
   const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  const authorization = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  const authorization = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!serviceRole || !authorization || authorization !== serviceRole) {
     return json(403, { error: "این سرویس فقط برای فراخوانی داخلی مجاز است." });
   }
